@@ -203,8 +203,11 @@ jobs:
             mkdir -p "x/$target"
             tar -xzf "in/$BIN-$target.tar.gz" -C "x/$target"
             export BIN_PATH="$PWD/x/$target/$BIN-$target/$BIN"
-            nfpm package --config dist/packaging/nfpm/nfpm.yaml --packager deb --target out/
-            nfpm package --config dist/packaging/nfpm/nfpm.yaml --packager rpm --target out/
+            # nfpm only expands env vars in some fields (not contents.src), so fill them in first
+            # shellcheck disable=SC2016
+            envsubst '$NFPM_ARCH $VERSION $HOMEPAGE $BIN_PATH' < dist/packaging/nfpm/nfpm.yaml > nfpm.yaml
+            nfpm package --config nfpm.yaml --packager deb --target out/
+            nfpm package --config nfpm.yaml --packager rpm --target out/
           done
           ls -l out
 
