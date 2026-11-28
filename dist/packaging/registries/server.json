@@ -1,0 +1,44 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.guercheLE/axon",
+  "title": "Axon Code Intelligence MCP",
+  "description": "Local-first deterministic Rust code-graph, search, impact, behavioral git, and safeguard MCP server across 16 languages.",
+  "version": "@VERSION@",
+  "websiteUrl": "@HOMEPAGE@",
+  "repository": {
+    "url": "https://github.com/@REPO@",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@guerchele/axon",
+      "version": "@VERSION@",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [],
+      "runtimeArguments": [
+        {
+          "type": "positional",
+          "value": "serve"
+        }
+      ]
+    },
+    {
+      "registryType": "pypi",
+      "identifier": "axon-mcp",
+      "version": "@VERSION@",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [],
+      "runtimeArguments": [
+        {
+          "type": "positional",
+          "value": "serve"
+        }
+      ]
+    }
+  ]
+}

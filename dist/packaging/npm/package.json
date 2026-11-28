@@ -1,0 +1,28 @@
+{
+  "name": "@guerchele/axon",
+  "version": "@VERSION@",
+  "description": "Local-first deterministic code intelligence CLI and MCP server for AI coding agents.",
+  "license": "MIT",
+  "homepage": "@HOMEPAGE@",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/@REPO@.git"
+  },
+  "bin": {
+    "axon": "bin/axon.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "bin/axon.js",
+    "README.md"
+  ],
+  "keywords": [
+    "mcp",
+    "code-intelligence",
+    "tree-sitter",
+    "static-analysis",
+    "sarif"
+  ]
+}

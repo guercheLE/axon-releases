@@ -31,11 +31,21 @@ for t in "${targets[@]}"; do
   sed_args+=(-e "s|@SHA_${t}@|$h|g")
 done
 
-mkdir -p "$out/homebrew" "$out/scoop" "$out/winget"
+mkdir -p "$out/homebrew" "$out/scoop" "$out/winget" "$out/npm/bin" "$out/pypi/src/axon_cli_shim" "$out/skill" "$out/registries"
 sed "${sed_args[@]}" "$here/packaging/homebrew/axon.rb"  > "$out/homebrew/axon.rb"
 sed "${sed_args[@]}" "$here/packaging/scoop/axon.json"   > "$out/scoop/axon.json"
 for f in "$here"/packaging/winget/*.yaml; do
   sed "${sed_args[@]}" "$f" > "$out/winget/$(basename "$f")"
+done
+sed "${sed_args[@]}" "$here/packaging/npm/package.json" > "$out/npm/package.json"
+cp "$here/packaging/npm/bin/axon.js" "$out/npm/bin/axon.js"
+cp "$here/packaging/npm/README.md" "$out/npm/README.md"
+sed "${sed_args[@]}" "$here/packaging/pypi/pyproject.toml" > "$out/pypi/pyproject.toml"
+cp "$here/packaging/pypi/src/axon_cli_shim/__init__.py" "$out/pypi/src/axon_cli_shim/__init__.py"
+cp "$here/packaging/pypi/src/axon_cli_shim/cli.py" "$out/pypi/src/axon_cli_shim/cli.py"
+cp "$here/packaging/skill/SKILL.md" "$out/skill/SKILL.md"
+for f in "$here"/packaging/registries/*.json; do
+  sed "${sed_args[@]}" "$f" > "$out/registries/$(basename "$f")"
 done
 
 if grep -rn '@[A-Za-z_][A-Za-z0-9_-]*@' "$out" >/dev/null; then

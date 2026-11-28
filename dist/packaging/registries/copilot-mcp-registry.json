@@ -1,0 +1,14 @@
+{
+  "name": "axon",
+  "displayName": "Axon Code Intelligence",
+  "description": "Local-first deterministic graph intelligence, dependency impact, and pre-commit guardrails across 16 languages.",
+  "version": "@VERSION@",
+  "publisher": "guercheLE",
+  "homepage": "@HOMEPAGE@",
+  "repository": "https://github.com/@REPO@",
+  "mcp": {
+    "type": "stdio",
+    "command": "npx",
+    "args": ["-y", "@guerchele/axon", "serve"]
+  }
+}

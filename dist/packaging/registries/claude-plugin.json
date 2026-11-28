@@ -1,0 +1,20 @@
+{
+  "name": "axon",
+  "version": "@VERSION@",
+  "description": "Deterministic Rust + SQLite code-graph MCP server, safeguard checks, and local explorer.",
+  "author": {
+    "name": "Luciano Evaristo Guerche",
+    "url": "@HOMEPAGE@"
+  },
+  "repository": "https://github.com/@REPO@",
+  "license": "MIT",
+  "skills": [
+    "../skill/SKILL.md"
+  ],
+  "mcpServers": {
+    "axon": {
+      "command": "axon",
+      "args": ["serve"]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "axon-mcp"
+version = "@VERSION@"
+description = "Checksum-verified CLI & MCP wrapper for the Axon deterministic code-intelligence binary."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[project.urls]
+Homepage = "@HOMEPAGE@"
+Repository = "https://github.com/@REPO@"
+
+[project.scripts]
+axon = "axon_cli_shim.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/axon_cli_shim"]
