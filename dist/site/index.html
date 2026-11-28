@@ -97,12 +97,18 @@
   footer nav { padding: 0; display: flex; gap: 18px; }
   footer a { color: var(--muted); }
 
+  .docs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .doc { border: 1px solid var(--border); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .doc h3 { margin: 0; font-size: 17px; }
+  .doc p { margin: 0 0 12px; color: var(--muted); font-size: 14.5px; flex: 1; }
+  .doc .links { display: flex; gap: 10px; flex-wrap: wrap; }
+  .doc .btn { padding: 8px 16px; font-size: 14.5px; }
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; padding-top: 40px; gap: 36px; }
     .grid, .steps { grid-template-columns: 1fr 1fr; }
     .nav-links a.hide-sm { display: none; }
   }
-  @media (max-width: 560px) { .grid, .steps { grid-template-columns: 1fr; } .cta-box { padding: 28px 18px; } }
+  @media (max-width: 560px) { .grid, .steps, .docs { grid-template-columns: 1fr; } .cta-box { padding: 28px 18px; } }
 </style>
 </head>
 <body>
@@ -112,6 +118,7 @@
     <div class="nav-links">
       <a class="hide-sm" href="#features">Features</a>
       <a class="hide-sm" href="#how">How it works</a>
+      <a href="#docs">Docs</a>
       <a href="install.html">Install</a>
       <a href="https://github.com/guercheLE/axon-releases/releases" target="_blank" rel="noopener">Releases</a>
     </div>
@@ -189,6 +196,31 @@ axon <span class="acc" id="term-ver">5.3.0</span>
   </div>
 </section>
 
+<section id="docs">
+  <div class="wrap">
+    <h2>Documentation</h2>
+    <p class="sub">The manuals for the current release, to read online or download as PDF.</p>
+    <div class="docs">
+      <div class="doc">
+        <h3>User Manual</h3>
+        <p>Indexing, the CLI, the Explorer, the MCP tools for your AI assistant, every supported language (including COBOL, JCL, BMS and CICS), language servers, semantic vectors, every setting, licensing and troubleshooting.</p>
+        <div class="links">
+          <a class="btn primary" href="manuals/user.html">Read online</a>
+          <a class="btn" href="manuals/user.pdf" download>PDF</a>
+        </div>
+      </div>
+      <div class="doc">
+        <h3>Installation Manual</h3>
+        <p>Installing with the script, Homebrew, winget, Scoop, APT, RPM or a release archive. Also covers connecting an MCP client, verifying, upgrading and uninstalling.</p>
+        <div class="links">
+          <a class="btn primary" href="manuals/installation.html">Read online</a>
+          <a class="btn" href="manuals/installation.pdf" download>PDF</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section>
   <div class="wrap">
     <div class="cta-box">
@@ -210,6 +242,8 @@ axon <span class="acc" id="term-ver">5.3.0</span>
     <span>© <span id="yr"></span> Luciano Guerche · Axon · MIT License</span>
     <nav aria-label="Footer">
       <a href="install.html">Install</a>
+      <a href="manuals/user.html">User Manual</a>
+      <a href="manuals/installation.html">Installation Manual</a>
       <a href="https://github.com/guercheLE/axon-releases/releases" target="_blank" rel="noopener">Releases</a>
       <a href="install.sh">install.sh</a>
       <a href="install.ps1">install.ps1</a>

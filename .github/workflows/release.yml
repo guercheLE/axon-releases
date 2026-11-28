@@ -9,7 +9,11 @@
 #
 # Triggers:
 #   - hourly: publishes the newest stable vX.Y.Z tag of guercheLE/axon that has no release here yet
-#   - manually: Actions > Release > Run workflow (any tag, incl. pre-releases; "force" re-publishes)
+#   - manually: Actions > Release > Run workflow (any tag, incl. pre-releases; "force" re-publishes;
+#     "site_only" refreshes the website and manuals without building)
+#
+# The website also publishes the User and Installation manuals (HTML + PDF) from docs/manuals/dist
+# of guercheLE/axon at the released tag (or "docs_ref"). The Admin manual is never published.
 #
 # Secrets of this repo:
 #   AXON_SOURCE_DEPLOY_KEY  private half of a READ-ONLY deploy key on guercheLE/axon
@@ -36,6 +40,14 @@ on:
         description: "Re-publish even if a release for this tag already exists"
         type: boolean
         default: false
+      site_only:
+        description: "Only refresh the website, install scripts and manuals (no build, no release)"
+        type: boolean
+        default: false
+      docs_ref:
+        description: "Branch, tag or commit of guercheLE/axon to take the manuals from (empty = the tag)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -62,11 +74,15 @@ jobs:
       version: ${{ steps.v.outputs.version }}
       prerelease: ${{ steps.v.outputs.prerelease }}
       build: ${{ steps.v.outputs.build }}
+      site_only: ${{ steps.v.outputs.site_only }}
+      docs_ref: ${{ steps.v.outputs.docs_ref }}
     steps:
       - id: v
         env:
           INPUT_TAG: ${{ inputs.tag }}
           FORCE: ${{ inputs.force }}
+          SITE_ONLY: ${{ inputs.site_only }}
+          DOCS_REF: ${{ inputs.docs_ref }}
           DEPLOY_KEY: ${{ secrets.AXON_SOURCE_DEPLOY_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -86,18 +102,26 @@ jobs:
             echo "::error::'$tag' is not a vX.Y.Z[-pre] tag"; exit 1
           fi
           build=true
-          if [[ "${FORCE:-false}" != "true" ]] && gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          site_only=false
+          if [[ "${SITE_ONLY:-false}" == "true" ]]; then
+            build=false
+            site_only=true
+          elif [[ "${FORCE:-false}" != "true" ]] && gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             build=false
             echo "$tag is already published; nothing to do."
           fi
+          docs_ref="${DOCS_REF:-}"
+          [[ -n "$docs_ref" ]] || docs_ref="$tag"
           [[ "$tag" == *-* ]] && pre=true || pre=false
           {
             echo "tag=$tag"
             echo "version=${tag#v}"
             echo "prerelease=$pre"
             echo "build=$build"
+            echo "site_only=$site_only"
+            echo "docs_ref=$docs_ref"
           } >> "$GITHUB_OUTPUT"
-          echo "tag=$tag build=$build prerelease=$pre"
+          echo "tag=$tag build=$build site_only=$site_only docs_ref=$docs_ref prerelease=$pre"
 
   build:
     needs: meta
@@ -245,6 +269,21 @@ jobs:
           sparse-checkout: CHANGELOG.md
           sparse-checkout-cone-mode: false
 
+      - name: Fetch the public manuals
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPO }}
+          ref: ${{ needs.meta.outputs.docs_ref }}
+          ssh-key: ${{ secrets.AXON_SOURCE_DEPLOY_KEY }}
+          persist-credentials: false
+          path: docs-src
+          sparse-checkout: |
+            docs/manuals/dist/user.html
+            docs/manuals/dist/user.pdf
+            docs/manuals/dist/installation.html
+            docs/manuals/dist/installation.pdf
+          sparse-checkout-cone-mode: false
+
       - uses: actions/download-artifact@v4
         with:
           path: assets          # every artifact so far: dist-* archives + linux-packages
@@ -320,9 +359,7 @@ jobs:
             git init --quiet pages && git -C pages remote add origin "$url"
           fi
 
-          cp dist/site/* pages/
-          cp dist/install.sh dist/install.ps1 pages/
-          touch pages/.nojekyll
+          bash dist/scripts/update-site.sh pages docs-src
           printf '{"tag":"%s","version":"%s","prerelease":%s}\n' "$TAG" "$VERSION" "$PRERELEASE" > pages/latest.json
 
           # Pre-releases don't go into the stable apt suite
@@ -381,6 +418,51 @@ jobs:
         with:
           name: rendered-manifests
           path: rendered
+
+  site:
+    needs: meta
+    if: needs.meta.outputs.site_only == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write          # gh-pages
+      pages: write             # request a Pages build
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DOCS_REF: ${{ needs.meta.outputs.docs_ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: dist
+
+      - name: Fetch the public manuals
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPO }}
+          ref: ${{ needs.meta.outputs.docs_ref }}
+          ssh-key: ${{ secrets.AXON_SOURCE_DEPLOY_KEY }}
+          persist-credentials: false
+          path: docs-src
+          sparse-checkout: |
+            docs/manuals/dist/user.html
+            docs/manuals/dist/user.pdf
+            docs/manuals/dist/installation.html
+            docs/manuals/dist/installation.pdf
+          sparse-checkout-cone-mode: false
+
+      - name: Refresh website, install scripts and manuals (gh-pages)
+        run: |
+          set -euo pipefail
+          git config --global user.name  "axon-release-bot"
+          git config --global user.email "axon-release-bot@users.noreply.github.com"
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone --quiet --depth 1 --branch gh-pages "$url" pages
+          bash dist/scripts/update-site.sh pages docs-src
+          cd pages
+          git checkout --quiet --orphan publish
+          git add -A
+          git commit --quiet -m "Refresh website (manuals from $DOCS_REF)"
+          git push --quiet --force origin publish:gh-pages
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null
 
   winget:
     needs: [meta, publish]

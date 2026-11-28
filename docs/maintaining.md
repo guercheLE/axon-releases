@@ -13,6 +13,7 @@ guercheLE/axon-releases (public) ── .github/workflows/release.yml  (hourly +
    ├─ bucket/axon.json                              (Scoop)
    ├─ gh-pages → https://guerchele.github.io/axon-releases
    │     index.html (landing) · install.html · install.sh · install.ps1 · apt/ · latest.json
+   │     manuals/ user + installation (HTML, PDF) from docs/manuals/dist of the release
    ├─► guercheLE/homebrew-tap  Formula/axon.rb      (write deploy key)
    └─► microsoft/winget-pkgs PR                     (optional WINGET_TOKEN)
 ```
@@ -28,6 +29,9 @@ guercheLE/axon-releases (public) ── .github/workflows/release.yml  (hourly +
 - Pre-releases (`v5.4.0-beta.1`) are only published when you run them manually. They become GitHub pre-releases
   and skip Homebrew, Scoop, winget and the stable APT suite.
 - **force** re-publishes an existing tag and replaces its assets.
+- **site_only** refreshes the website, the install scripts and the manuals without building or releasing,
+  in about a minute. Combine it with **docs_ref** = `main` to publish manuals that changed after the last tag:
+  `gh workflow run release.yml --repo guercheLE/axon-releases -f site_only=true -f docs_ref=main`.
 - GitHub disables scheduled workflows after 60 days without commits to this repo. Each release commits to
   `gh-pages` and `main`, so this only happens if you go two months without releasing. Re-enable it in the Actions tab if needed.
 
@@ -42,10 +46,19 @@ guercheLE/axon-releases (public) ── .github/workflows/release.yml  (hourly +
 | `dist/packaging/` | Homebrew formula, Scoop manifest, winget manifests and nfpm (.deb/.rpm) templates |
 | `dist/scripts/render.sh` | Fills templates with version + checksums |
 | `dist/scripts/update-apt-repo.sh` | Rebuilds and signs the APT repo |
+| `dist/scripts/update-site.sh` | Copies the site, scripts and public manuals into `gh-pages` |
 | `bucket/axon.json` | Scoop manifest, updated by the workflow |
 
-Changes to the website or scripts go live on the next release run. To publish them sooner, run the
-workflow with **force** for the current tag.
+Changes to the website or scripts go live on the next release run, or right away with **site_only**.
+
+## Manuals
+
+The website publishes the **User** and **Installation** manuals (`manuals/user.html`, `.pdf`,
+`manuals/installation.html`, `.pdf`) from `docs/manuals/dist/` of `guercheLE/axon` at the released tag,
+or at **docs_ref**. The **Admin** manual is never published: `update-site.sh` copies only the names in
+`PUBLIC_MANUALS`. Rebuild the manuals in the private repo with `scripts/build-manuals.sh` (it needs Python
+with Playwright, for example `uv run --no-project --with playwright python scripts/build_manuals.py`)
+and commit `docs/manuals/dist/` before tagging.
 
 ## Secrets (this repo)
 
