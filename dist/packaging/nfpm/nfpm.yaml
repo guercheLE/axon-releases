@@ -1,0 +1,34 @@
+# Builds axon_<version>_<arch>.deb and axon-<version>-1.<arch>.rpm from the release binary.
+# nfpm expands ${VARS} from the environment; the workflow sets them.
+name: axon
+arch: ${NFPM_ARCH}
+platform: linux
+version: ${VERSION}
+release: 1
+section: devel
+priority: optional
+maintainer: Luciano Evaristo Guerche <guerchele@gmail.com>
+vendor: Luciano Evaristo Guerche
+homepage: ${HOMEPAGE}
+license: MIT
+description: |
+  Semantic code intelligence for AI agents and humans. Axon builds a local,
+  incremental graph of your codebase for search, call graphs, impact analysis,
+  context assembly and an Explorer UI, and serves it to agents over MCP.
+# The prebuilt ONNX Runtime (semantic search) needs glibc >= 2.38 and libstdc++.
+overrides:
+  deb:
+    depends:
+      - libc6 (>= 2.38)
+      - libstdc++6
+      - ca-certificates
+  rpm:
+    depends:
+      - glibc >= 2.38
+      - libstdc++
+      - ca-certificates
+contents:
+  - src: ${BIN_PATH}
+    dst: /usr/bin/axon
+    file_info:
+      mode: 0755

@@ -17,3 +17,5 @@ don't open pull requests here.
 | Fedora / RHEL | `.rpm` files on each [release](https://github.com/guercheLE/axon-releases/releases) |
 
 Linux builds need glibc 2.38+ (Ubuntu 24.04+, Debian 13+, Fedora 39+). Every release includes `SHA256SUMS`.
+
+How releases are built and published: [docs/maintaining.md](docs/maintaining.md).

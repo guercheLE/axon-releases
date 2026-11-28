@@ -1,0 +1,399 @@
+# Lives in the PUBLIC guercheLE/axon-releases repo (Actions minutes are free for public repos).
+# It reads the PRIVATE source of guercheLE/axon with a read-only deploy key and publishes only builds:
+#   1. builds axon (-p axon-cli) for Linux x86_64/arm64, macOS arm64/x86_64 and Windows x64
+#   2. builds .deb and .rpm packages
+#   3. creates the GitHub Release here (archives, packages, SHA256SUMS)
+#   4. updates the website, install scripts and signed APT repo (gh-pages branch of this repo)
+#   5. updates the Scoop bucket (bucket/axon.json here) and the Homebrew tap
+#   6. opens a winget-pkgs PR for the new version
+#
+# Triggers:
+#   - hourly: publishes the newest stable vX.Y.Z tag of guercheLE/axon that has no release here yet
+#   - manually: Actions > Release > Run workflow (any tag, incl. pre-releases; "force" re-publishes)
+#
+# Secrets of this repo:
+#   AXON_SOURCE_DEPLOY_KEY  private half of a READ-ONLY deploy key on guercheLE/axon
+#   TAP_DEPLOY_KEY          private half of a WRITE deploy key on guercheLE/homebrew-tap
+#   APT_GPG_PRIVATE_KEY     ASCII-armored key that signs the APT repo
+#   APT_GPG_PASSPHRASE      its passphrase (may be empty)
+#   WINGET_TOKEN            optional: classic PAT with public_repo (after the first winget submission)
+#
+# Privacy: the source is checked out only inside build jobs. Nothing but compiled binaries is uploaded,
+# and no build cache is used (caches of a public repo can be read by workflows of pull requests).
+
+name: Release
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of guercheLE/axon to publish (empty = newest stable tag)"
+        required: false
+        default: ""
+      force:
+        description: "Re-publish even if a release for this tag already exists"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  BIN: axon
+  SOURCE_REPO: guercheLE/axon
+  TAP_REPO: guercheLE/homebrew-tap
+  HOMEPAGE: https://guerchele.github.io/axon-releases
+  WINGET_ID: Guerchele.Axon
+  CARGO_TERM_COLOR: always
+  # https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
+  GITHUB_SSH_HOST_KEY: "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      version: ${{ steps.v.outputs.version }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+      build: ${{ steps.v.outputs.build }}
+    steps:
+      - id: v
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          FORCE: ${{ inputs.force }}
+          DEPLOY_KEY: ${{ secrets.AXON_SOURCE_DEPLOY_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${INPUT_TAG:-}" ]]; then
+            tag="$INPUT_TAG"
+          else
+            eval "$(ssh-agent -s)" >/dev/null
+            ssh-add - <<< "$DEPLOY_KEY" 2>/dev/null
+            mkdir -p ~/.ssh && echo "$GITHUB_SSH_HOST_KEY" >> ~/.ssh/known_hosts
+            tag=$(git ls-remote --tags --refs "git@github.com:${SOURCE_REPO}.git" 'v*' \
+                  | awk '{ sub("refs/tags/", "", $2); print $2 }' \
+                  | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+            ssh-agent -k >/dev/null
+          fi
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::'$tag' is not a vX.Y.Z[-pre] tag"; exit 1
+          fi
+          build=true
+          if [[ "${FORCE:-false}" != "true" ]] && gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            build=false
+            echo "$tag is already published; nothing to do."
+          fi
+          [[ "$tag" == *-* ]] && pre=true || pre=false
+          {
+            echo "tag=$tag"
+            echo "version=${tag#v}"
+            echo "prerelease=$pre"
+            echo "build=$build"
+          } >> "$GITHUB_OUTPUT"
+          echo "tag=$tag build=$build prerelease=$pre"
+
+  build:
+    needs: meta
+    if: needs.meta.outputs.build == 'true'
+    name: build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          # Native builds on Ubuntu 24.04: the prebuilt ONNX Runtime (semantic search) needs glibc >= 2.38.
+          - { target: x86_64-unknown-linux-gnu,  os: ubuntu-24.04 }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-24.04-arm }
+          - { target: aarch64-apple-darwin,      os: macos-latest }
+          # Cross-compiled on Apple Silicon. ONNX Runtime has no prebuilt for Intel macOS: no semantic search there.
+          - { target: x86_64-apple-darwin,       os: macos-latest }
+          - { target: x86_64-pc-windows-msvc,    os: windows-latest }
+    steps:
+      - name: Check out private source
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPO }}
+          ref: ${{ needs.meta.outputs.tag }}
+          ssh-key: ${{ secrets.AXON_SOURCE_DEPLOY_KEY }}
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Build release binary
+        # AXON_RELEASE makes axon-license fail to compile while the development placeholder
+        # public keys are still embedded.
+        shell: bash
+        env:
+          AXON_RELEASE: "1"
+          TARGET: ${{ matrix.target }}
+        run: cargo build --release --locked -p axon-cli --target "$TARGET"
+
+      - name: Package
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          name="$BIN-$TARGET"
+          exe="$BIN"; [[ "$TARGET" == *windows* ]] && exe="$BIN.exe"
+          stage="$RUNNER_TEMP/pkg/$name"
+          mkdir -p "$stage" "$RUNNER_TEMP/out"
+          cp "target/$TARGET/release/$exe" "$stage/"
+          cp README.md LICENSE CHANGELOG.md "$stage/"
+          if [[ "$TARGET" == *windows* ]]; then
+            (cd "$RUNNER_TEMP/pkg" && 7z a -tzip "$RUNNER_TEMP/out/$name.zip" "$name" >/dev/null)
+          else
+            tar -C "$RUNNER_TEMP/pkg" -czf "$RUNNER_TEMP/out/$name.tar.gz" "$name"
+          fi
+          ls -l "$RUNNER_TEMP/out"
+
+      - name: Smoke test (native targets only)
+        if: matrix.target != 'x86_64-apple-darwin'
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          exe="target/$TARGET/release/$BIN"; [[ "$TARGET" == *windows* ]] && exe="$exe.exe"
+          "$exe" --version
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.target }}
+          path: ${{ runner.temp }}/out/*
+          if-no-files-found: error
+          retention-days: 3
+
+  linux-packages:
+    needs: [meta, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: dist
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*-linux-gnu
+          path: in
+          merge-multiple: true
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Build .deb and .rpm with nfpm
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest
+          mkdir -p out
+          for pair in amd64:x86_64-unknown-linux-gnu arm64:aarch64-unknown-linux-gnu; do
+            export NFPM_ARCH="${pair%%:*}"; target="${pair#*:}"
+            mkdir -p "x/$target"
+            tar -xzf "in/$BIN-$target.tar.gz" -C "x/$target"
+            export BIN_PATH="$PWD/x/$target/$BIN-$target/$BIN"
+            nfpm package --config dist/packaging/nfpm/nfpm.yaml --packager deb --target out/
+            nfpm package --config dist/packaging/nfpm/nfpm.yaml --packager rpm --target out/
+          done
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: out/*
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: [meta, build, linux-packages]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write          # release, gh-pages and bucket/ in this repo
+      pages: write             # request a Pages build after pushing gh-pages
+    env:
+      TAG: ${{ needs.meta.outputs.tag }}
+      VERSION: ${{ needs.meta.outputs.version }}
+      PRERELEASE: ${{ needs.meta.outputs.prerelease }}
+      GH_TOKEN: ${{ github.token }}
+      HAS_APT_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY != '' }}
+      HAS_TAP_KEY: ${{ secrets.TAP_DEPLOY_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch CHANGELOG.md of the release
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPO }}
+          ref: ${{ needs.meta.outputs.tag }}
+          ssh-key: ${{ secrets.AXON_SOURCE_DEPLOY_KEY }}
+          persist-credentials: false
+          path: src
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets          # every artifact so far: dist-* archives + linux-packages
+          merge-multiple: true
+
+      - name: Checksums
+        run: |
+          cd assets
+          sha256sum -- * | sort -k2 > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Release notes (CHANGELOG.md section)
+        run: |
+          set -euo pipefail
+          # "## v5.3.0 - Title" (or "## [5.3.0]"): the heading's title becomes the release title.
+          awk -v v="$VERSION" '
+            /^## / { if (found) exit; if ($0 ~ "^## \\[?v?" v "\\]?([ ]|$)") { found=1; sub(/^## \[?v?[^ ]+\]? *-? */, ""); print > "title.txt"; next } }
+            found { print }' src/CHANGELOG.md > changelog-section.md
+          if [[ ! -s changelog-section.md ]]; then
+            echo "::error::CHANGELOG.md has no section for $TAG"; exit 1
+          fi
+          title="$BIN $TAG"
+          if [[ -s title.txt ]]; then title="$BIN $TAG - $(cat title.txt)"; fi
+          echo "$title" > title.txt
+          {
+            cat changelog-section.md
+            echo
+            echo "### Install"
+            echo
+            echo "All options (Homebrew, winget, Scoop, APT, RPM): **$HOMEPAGE/install.html**"
+            echo
+            echo '```sh'
+            echo "curl -fsSL $HOMEPAGE/install.sh | sh"
+            echo '```'
+            echo '```powershell'
+            echo "irm $HOMEPAGE/install.ps1 | iex"
+            echo '```'
+          } > notes.md
+          rm -rf src
+          cat title.txt notes.md
+
+      - name: Create or update the GitHub Release
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" assets/* --clobber
+            gh release edit "$TAG" --notes-file notes.md --title "$(cat title.txt)"
+          else
+            flags=()
+            [[ "$PRERELEASE" == "true" ]] && flags+=(--prerelease) || flags+=(--latest)
+            gh release create "$TAG" assets/* --target main \
+              --title "$(cat title.txt)" --notes-file notes.md "${flags[@]}"
+          fi
+
+      - name: Render Homebrew / Scoop / winget manifests
+        run: REPO="$GITHUB_REPOSITORY" TAG="$TAG" bash dist/scripts/render.sh assets/SHA256SUMS rendered
+
+      - name: Configure git
+        run: |
+          git config --global user.name  "axon-release-bot"
+          git config --global user.email "axon-release-bot@users.noreply.github.com"
+
+      - name: Update website, install scripts and APT repo (gh-pages)
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          APT_GPG_PASSPHRASE: ${{ secrets.APT_GPG_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$url" gh-pages >/dev/null 2>&1; then
+            git clone --quiet --depth 1 --branch gh-pages "$url" pages
+          else
+            git init --quiet pages && git -C pages remote add origin "$url"
+          fi
+
+          cp dist/site/* pages/
+          cp dist/install.sh dist/install.ps1 pages/
+          touch pages/.nojekyll
+          printf '{"tag":"%s","version":"%s","prerelease":%s}\n' "$TAG" "$VERSION" "$PRERELEASE" > pages/latest.json
+
+          # Pre-releases don't go into the stable apt suite
+          if [[ "$PRERELEASE" != "true" ]]; then
+            if [[ "$HAS_APT_KEY" == "true" ]]; then
+              sudo apt-get update -qq && sudo apt-get install -y -qq apt-utils >/dev/null
+              printf '%s' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
+              APT_GPG_KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ { print $10; exit }')
+              export APT_GPG_KEY_ID
+              mkdir -p debs && cp assets/*.deb debs/
+              bash dist/scripts/update-apt-repo.sh pages debs
+            else
+              echo "::warning::APT_GPG_PRIVATE_KEY is not set; the APT repository was not updated."
+            fi
+          fi
+
+          # Publish as a single orphan commit so .deb history never piles up in git
+          cd pages
+          git checkout --quiet --orphan publish
+          git add -A
+          git commit --quiet -m "Publish $TAG"
+          git push --quiet --force origin publish:gh-pages
+          # Pushes made with GITHUB_TOKEN don't trigger the Pages build by themselves
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null
+
+      - name: Update Scoop bucket (bucket/axon.json)
+        if: env.PRERELEASE != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p bucket
+          cp rendered/scoop/axon.json bucket/axon.json
+          git add bucket/axon.json
+          if ! git diff --cached --quiet; then
+            git commit --quiet -m "scoop: axon $TAG"
+            git push --quiet origin HEAD:main
+          fi
+
+      - name: Update Homebrew tap
+        if: env.PRERELEASE != 'true' && env.HAS_TAP_KEY == 'true'
+        env:
+          TAP_DEPLOY_KEY: ${{ secrets.TAP_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          eval "$(ssh-agent -s)" >/dev/null
+          ssh-add - <<< "$TAP_DEPLOY_KEY" 2>/dev/null
+          mkdir -p ~/.ssh && echo "$GITHUB_SSH_HOST_KEY" >> ~/.ssh/known_hosts
+          git clone --quiet --depth 1 "git@github.com:${TAP_REPO}.git" tap
+          mkdir -p tap/Formula
+          cp rendered/homebrew/axon.rb tap/Formula/axon.rb
+          cd tap
+          git add Formula/axon.rb
+          git diff --cached --quiet || { git commit --quiet -m "axon $TAG"; git push --quiet; }
+          ssh-agent -k >/dev/null
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rendered-manifests
+          path: rendered
+
+  winget:
+    needs: [meta, publish]
+    if: needs.meta.outputs.prerelease != 'true'
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+      TAG: ${{ needs.meta.outputs.tag }}
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+    steps:
+      - name: Submit winget-pkgs PR
+        shell: pwsh
+        run: |
+          if (-not $env:WINGET_TOKEN) { Write-Host "WINGET_TOKEN not set; skipping winget."; exit 0 }
+          # wingetcreate update only works after the first version is merged into winget-pkgs
+          # (see docs/maintaining.md, "winget: first submission").
+          Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG/$env:BIN-x86_64-pc-windows-msvc.zip"
+          .\wingetcreate.exe update $env:WINGET_ID --version $env:VERSION --urls "$url|x64" --submit --token $env:WINGET_TOKEN

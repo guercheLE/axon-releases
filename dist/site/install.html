@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Axon — releases &amp; downloads</title>
+<meta name="description" content="Download and install axon on macOS, Linux and Windows.">
+<style>
+  :root {
+    --bg: #ffffff; --bg2: #f6f8fa; --fg: #1f2328; --muted: #59636e; --border: #d1d9e0;
+    --accent: #0969da; --accent-bg: #ddf4ff; --ok: #1a7f37; --code-bg: #f6f8fa; --warn: #9a6700;
+    --radius: 10px; --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --bg2: #151b23; --fg: #e6edf3; --muted: #9198a1; --border: #30363d;
+      --accent: #4493f8; --accent-bg: #121d2f; --ok: #3fb950; --code-bg: #151b23; --warn: #d29922;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .logo { text-decoration: none !important; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+          background: var(--fg); color: var(--bg); font: 700 20px var(--mono); }
+  h1 { font-size: 28px; margin: 0; letter-spacing: -0.02em; }
+  .tagline { color: var(--muted); margin: 0 0 28px; }
+  .badge { font: 600 12px var(--mono); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+  .badge.latest { color: var(--ok); border-color: var(--ok); }
+  .badge.pre { color: var(--warn); border-color: var(--warn); }
+  .card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); margin-bottom: 24px; overflow: hidden; }
+  .card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+            padding: 14px 18px; background: var(--bg2); border-bottom: 1px solid var(--border); }
+  .card-h h2 { font-size: 16px; margin: 0; }
+  .card-b { padding: 18px; }
+  select { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; }
+  .tabs { display: flex; gap: 4px; padding: 0 12px; border-bottom: 1px solid var(--border); background: var(--bg2); overflow-x: auto; }
+  .tab { appearance: none; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 600;
+         padding: 11px 12px; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+  .tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+  .panel { padding: 18px; }
+  .panel[hidden] { display: none; }
+  .method { margin-bottom: 20px; }
+  .method:last-child { margin-bottom: 0; }
+  .method h3 { font-size: 14px; margin: 0 0 6px; display: flex; gap: 8px; align-items: center; }
+  .method p { margin: 0 0 8px; color: var(--muted); font-size: 13.5px; }
+  .rec { font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-bg); padding: 1px 7px; border-radius: 999px; }
+  .code { position: relative; background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; }
+  .code pre { margin: 0; padding: 12px 84px 12px 14px; overflow-x: auto; font: 13px/1.6 var(--mono); white-space: pre; }
+  .copy { position: absolute; top: 8px; right: 8px; font: 600 12px inherit; color: var(--fg); background: var(--bg);
+          border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+  .copy.done { color: var(--ok); border-color: var(--ok); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  tr:last-child td { border-bottom: 0; }
+  td.size { color: var(--muted); white-space: nowrap; }
+  td .plat { color: var(--muted); font-size: 12px; }
+  .sha { font: 11px var(--mono); color: var(--muted); word-break: break-all; }
+  .notes { padding: 4px 18px 18px; }
+  .notes :is(h1,h2,h3) { font-size: 15px; margin: 18px 0 8px; }
+  .notes pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
+  .notes code { font-family: var(--mono); font-size: 12.5px; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .msg { padding: 14px 18px; color: var(--muted); }
+  .msg.err { color: var(--warn); }
+  footer { color: var(--muted); font-size: 12.5px; margin-top: 36px; display: flex; gap: 16px; flex-wrap: wrap; }
+  .scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="./" aria-label="axon home">ax</a>
+    <h1><a href="./" style="color:inherit">axon</a> <span style="color:var(--muted);font-weight:500">/ install</span></h1>
+    <span id="ver-badge" class="badge">loading…</span>
+  </header>
+  <p class="tagline">Semantic code intelligence for AI agents and humans.</p>
+
+  <section class="card" aria-labelledby="install-h">
+    <div class="card-h">
+      <h2 id="install-h">Install</h2>
+      <label class="meta">Version
+        <select id="ver-select" aria-label="Release version"></select>
+      </label>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-macos"   aria-controls="p-macos">macOS</button>
+      <button class="tab" role="tab" id="tab-linux"   aria-controls="p-linux">Linux</button>
+      <button class="tab" role="tab" id="tab-windows" aria-controls="p-windows">Windows</button>
+    </div>
+    <div class="panel" role="tabpanel" id="p-macos"   aria-labelledby="tab-macos"></div>
+    <div class="panel" role="tabpanel" id="p-linux"   aria-labelledby="tab-linux" hidden></div>
+    <div class="panel" role="tabpanel" id="p-windows" aria-labelledby="tab-windows" hidden></div>
+  </section>
+
+  <section class="card" aria-labelledby="assets-h">
+    <div class="card-h">
+      <h2 id="assets-h">Assets</h2>
+      <span class="meta" id="rel-date"></span>
+    </div>
+    <div class="scroll" id="assets"><div class="msg">Loading release…</div></div>
+  </section>
+
+  <section class="card" aria-labelledby="notes-h">
+    <div class="card-h">
+      <h2 id="notes-h">Release notes</h2>
+      <a class="meta" id="rel-link" href="#" target="_blank" rel="noopener">View on GitHub ↗</a>
+    </div>
+    <div class="notes" id="notes"></div>
+  </section>
+
+  <footer>
+    <a href="./">← axon home</a>
+    <a id="all-releases" href="#" target="_blank" rel="noopener">All releases</a>
+    <a href="install.sh">install.sh</a>
+    <a href="install.ps1">install.ps1</a>
+    <a href="apt/axon.asc">APT signing key</a>
+  </footer>
+</div>
+
+<script>
+(() => {
+  // ---- configuration --------------------------------------------------------
+  const CFG = {
+    repo: 'guercheLE/axon-releases',  // public repo with the GitHub Releases
+    bin: 'axon',
+    tap: 'guerchele/tap',             // => github.com/guerchele/homebrew-tap
+    wingetId: 'Guerchele.Axon',
+  };
+  const SITE = new URL('.', location.href).href.replace(/\/$/, '');  // where install.sh etc. live
+
+  const TARGETS = {
+    'aarch64-apple-darwin':      'macOS · Apple Silicon',
+    'x86_64-apple-darwin':       'macOS · Intel',
+    'x86_64-unknown-linux-gnu':  'Linux · x86_64',
+    'aarch64-unknown-linux-gnu': 'Linux · ARM64',
+    'x86_64-pc-windows-msvc':    'Windows · x64',
+    'aarch64-pc-windows-msvc':   'Windows · ARM64',
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtSize = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  const fmtDate = (s) => new Date(s).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+
+  let releases = [];
+  let latestStable = null;
+
+  // ---- install instructions -------------------------------------------------
+  function block(title, desc, cmd, recommended, id) {
+    return `<div class="method"${id ? ` id="${id}"` : ''}>
+      <h3>${esc(title)}${recommended ? ' <span class="rec">recommended</span>' : ''}</h3>
+      ${desc ? `<p>${desc}</p>` : ''}
+      <div class="code"><pre>${esc(cmd)}</pre><button class="copy" type="button">Copy</button></div>
+    </div>`;
+  }
+
+  function renderInstall(rel) {
+    const isLatest = !latestStable || rel === latestStable;
+    const v = rel.tag_name.replace(/^v/, '');
+    const pinSh = isLatest ? '' : `AXON_VERSION=${v} `;
+    const pinPs = isLatest ? '' : `$env:AXON_VERSION='${v}'; `;
+    const sh = `curl -fsSL ${SITE}/install.sh | ${pinSh}sh`;
+    const ps = `${pinPs}irm ${SITE}/install.ps1 | iex`;
+    const pinNote = isLatest ? '' : `<p>Package managers always install the latest stable release; use the script for ${esc(rel.tag_name)}.</p>`;
+
+    const asset = (re) => (rel.assets || []).find((a) => re.test(a.name));
+    const rpmX = asset(/x86_64\.rpm$/), rpmA = asset(/aarch64\.rpm$/);
+
+    $('p-macos').innerHTML = pinNote +
+      block('Homebrew', '', `brew install ${CFG.tap}/${CFG.bin}`, isLatest, 'homebrew') +
+      block('Install script', 'Apple Silicon and Intel (semantic search is not available on Intel Macs). Installs to <code>~/.local/bin</code> and verifies the SHA-256 checksum.', sh, !isLatest, 'script-macos');
+
+    $('p-linux').innerHTML = pinNote +
+      block('Install script', 'x86_64 / ARM64 with glibc 2.38+ (Ubuntu 24.04+, Debian 13+, Fedora 39+). Installs to <code>~/.local/bin</code> (or <code>/usr/local/bin</code> as root).', sh, true, 'script-linux') +
+      block('Debian / Ubuntu (APT)', 'Signed repository — upgrades with <code>apt upgrade</code>.',
+        `sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL ${SITE}/apt/axon.asc | sudo gpg --dearmor -o /etc/apt/keyrings/axon.gpg
+echo "deb [signed-by=/etc/apt/keyrings/axon.gpg] ${SITE}/apt stable main" | sudo tee /etc/apt/sources.list.d/axon.list
+sudo apt update && sudo apt install ${CFG.bin}`, false, 'apt') +
+      (rpmX || rpmA ? block('Fedora / RHEL / openSUSE (RPM)', 'Pick the line for your CPU.',
+        [rpmX && `sudo dnf install ${rpmX.browser_download_url}   # x86_64`,
+         rpmA && `sudo dnf install ${rpmA.browser_download_url}   # ARM64`].filter(Boolean).join('\n'), false, 'rpm') : '') +
+      block('Homebrew on Linux', '', `brew install ${CFG.tap}/${CFG.bin}`);
+
+    $('p-windows').innerHTML = pinNote +
+      block('winget', 'x64 build; Windows on ARM runs it under emulation.', `winget install ${CFG.wingetId}`, isLatest, 'winget') +
+      block('PowerShell script', 'Installs to <code>%LOCALAPPDATA%\\Programs\\axon\\bin</code> and adds it to your user PATH.', ps, !isLatest, 'powershell') +
+      block('Scoop', '', `scoop bucket add axon https://github.com/${CFG.repo}\nscoop install axon/${CFG.bin}`, false, 'scoop');
+  }
+
+  // ---- assets & notes -------------------------------------------------------
+  function platformOf(name) {
+    for (const [t, label] of Object.entries(TARGETS)) if (name.includes(t)) return label;
+    if (/_amd64\.deb$/.test(name)) return 'Debian/Ubuntu · x86_64';
+    if (/_arm64\.deb$/.test(name)) return 'Debian/Ubuntu · ARM64';
+    if (/x86_64\.rpm$/.test(name)) return 'Fedora/RHEL · x86_64';
+    if (/aarch64\.rpm$/.test(name)) return 'Fedora/RHEL · ARM64';
+    if (name === 'SHA256SUMS') return 'Checksums';
+    return '';
+  }
+
+  function renderRelease(rel) {
+    $('rel-date').textContent = `${rel.tag_name} · ${fmtDate(rel.published_at)}`;
+    $('rel-link').href = rel.html_url;
+    renderInstall(rel);
+
+    const assets = [...(rel.assets || [])].sort((a, b) => a.name.localeCompare(b.name));
+    $('assets').innerHTML = assets.length ? `<table>
+      <thead><tr><th>File</th><th>Size</th><th>SHA-256</th></tr></thead>
+      <tbody>${assets.map((a) => `<tr>
+        <td><a href="${esc(a.browser_download_url)}">${esc(a.name)}</a><br><span class="plat">${esc(platformOf(a.name))}</span></td>
+        <td class="size">${fmtSize(a.size)}</td>
+        <td class="sha">${a.digest ? esc(a.digest.replace(/^sha256:/, '')) : '—'}</td>
+      </tr>`).join('')}</tbody></table>` : '<div class="msg">No assets.</div>';
+
+    // body_html is sanitized by GitHub
+    $('notes').innerHTML = rel.body_html || (rel.body ? `<pre>${esc(rel.body)}</pre>` : '<p class="meta">No release notes.</p>');
+    wireCopy();
+  }
+
+  function wireCopy() {
+    document.querySelectorAll('.copy').forEach((btn) => {
+      btn.onclick = async () => {
+        const text = btn.previousElementSibling.textContent;
+        try { await navigator.clipboard.writeText(text); }
+        catch { const r = document.createRange(); r.selectNodeContents(btn.previousElementSibling); getSelection().removeAllRanges(); getSelection().addRange(r); }
+        btn.textContent = 'Copied'; btn.classList.add('done');
+        setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1500);
+      };
+    });
+  }
+
+  // ---- tabs (auto-select the visitor's OS) ---------------------------------
+  function selectTab(os) {
+    for (const t of ['macos', 'linux', 'windows']) {
+      $('tab-' + t).setAttribute('aria-selected', String(t === os));
+      $('p-' + t).hidden = t !== os;
+    }
+  }
+  ['macos', 'linux', 'windows'].forEach((t) => $('tab-' + t).addEventListener('click', () => selectTab(t)));
+  const ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.userAgent;
+  selectTab(/win/i.test(ua) ? 'windows' : /mac|iphone|ipad/i.test(ua) ? 'macos' : 'linux');
+
+  // ---- data -----------------------------------------------------------------
+  async function load() {
+    $('all-releases').href = `https://github.com/${CFG.repo}/releases`;
+    try {
+      const res = await fetch(`https://api.github.com/repos/${CFG.repo}/releases?per_page=30`,
+        { headers: { Accept: 'application/vnd.github.html+json' } });
+      if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+      releases = (await res.json()).filter((r) => !r.draft);
+    } catch (e) {
+      // Rate-limited or offline: fall back to the latest.json the release workflow writes.
+      try {
+        const l = await (await fetch('latest.json', { cache: 'no-store' })).json();
+        releases = [{ tag_name: l.tag, prerelease: l.prerelease, published_at: new Date().toISOString(),
+          html_url: `https://github.com/${CFG.repo}/releases/tag/${l.tag}`, assets: [],
+          body_html: `<p class="meta">Couldn't reach the GitHub API (${esc(e.message)}). Files are on the <a href="https://github.com/${CFG.repo}/releases/tag/${esc(l.tag)}">release page</a>.</p>` }];
+      } catch {
+        $('ver-badge').textContent = 'unavailable';
+        $('assets').innerHTML = `<div class="msg err">Couldn't load releases. See <a href="https://github.com/${CFG.repo}/releases">GitHub Releases</a>.</div>`;
+        renderInstall({ tag_name: 'latest', assets: [] });  // latestStable is null => "latest" commands
+        wireCopy();
+        jumpToHash();
+        return;
+      }
+    }
+    if (!releases.length) { $('ver-badge').textContent = 'no releases yet'; $('assets').innerHTML = '<div class="msg">No releases published yet.</div>'; return; }
+
+    latestStable = releases.find((r) => !r.prerelease) || releases[0];
+    $('ver-badge').textContent = latestStable.tag_name;
+    $('ver-badge').className = 'badge ' + (latestStable.prerelease ? 'pre' : 'latest');
+
+    $('ver-select').innerHTML = releases.map((r) =>
+      `<option value="${esc(r.tag_name)}">${esc(r.tag_name)}${r === latestStable ? ' (latest)' : r.prerelease ? ' (pre-release)' : ''}</option>`).join('');
+
+    const wanted = new URLSearchParams(location.search).get('v');
+    const initial = releases.find((r) => r.tag_name === wanted || r.tag_name === 'v' + wanted) || latestStable;
+    $('ver-select').value = initial.tag_name;
+    $('ver-select').onchange = (ev) => {
+      const r = releases.find((x) => x.tag_name === ev.target.value);
+      const u = new URL(location.href);
+      r === latestStable ? u.searchParams.delete('v') : u.searchParams.set('v', r.tag_name);
+      history.replaceState(null, '', u);
+      renderRelease(r);
+    };
+    renderRelease(initial);
+    jumpToHash();
+  }
+
+  // Deep links from the landing page: install.html#homebrew, #winget, #scoop, #apt, #rpm, #powershell
+  function jumpToHash() {
+    const el = location.hash && document.getElementById(location.hash.slice(1));
+    if (!el) return;
+    const panel = el.closest('.panel');
+    if (panel) selectTab(panel.id.replace(/^p-/, ''));
+    el.scrollIntoView({ block: 'center' });
+    el.style.transition = 'background .6s'; el.style.background = 'var(--accent-bg)';
+    el.style.borderRadius = '8px'; el.style.outline = '8px solid var(--accent-bg)';
+    setTimeout(() => { el.style.background = ''; el.style.outline = ''; }, 1600);
+  }
+  window.addEventListener('hashchange', jumpToHash);
+  load();
+})();
+</script>
+</body>
+</html>

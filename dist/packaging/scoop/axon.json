@@ -1,0 +1,28 @@
+{
+    "version": "@VERSION@",
+    "description": "Semantic code intelligence for AI agents and humans",
+    "homepage": "@HOMEPAGE@",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/@REPO@/releases/download/@TAG@/axon-x86_64-pc-windows-msvc.zip",
+            "hash": "@SHA_x86_64-pc-windows-msvc@",
+            "extract_dir": "axon-x86_64-pc-windows-msvc"
+        }
+    },
+    "bin": "axon.exe",
+    "checkver": {
+        "github": "https://github.com/@REPO@"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/@REPO@/releases/download/v$version/axon-x86_64-pc-windows-msvc.zip",
+                "extract_dir": "axon-x86_64-pc-windows-msvc"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS"
+        }
+    }
+}

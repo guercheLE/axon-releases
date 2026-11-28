@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+PackageIdentifier: Guerchele.Axon
+PackageVersion: "@VERSION@"
+PackageLocale: en-US
+Publisher: Luciano Evaristo Guerche
+PublisherUrl: https://github.com/guercheLE
+PackageName: axon
+PackageUrl: "@HOMEPAGE@"
+License: MIT
+ShortDescription: Semantic code intelligence for AI agents and humans
+Moniker: axon
+Tags:
+  - mcp
+  - code-intelligence
+  - developer-tools
+ReleaseNotesUrl: https://github.com/@REPO@/releases/tag/@TAG@
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0
