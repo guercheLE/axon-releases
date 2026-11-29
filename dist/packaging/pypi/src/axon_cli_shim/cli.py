@@ -12,7 +12,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-VERSION = os.environ.get("AXON_VERSION", "5.3.0")
+VERSION = os.environ.get("AXON_VERSION", "5.4.0")
 DEFAULT_BASE = "https://github.com/guercheLE/axon-releases/releases/download"
 
 

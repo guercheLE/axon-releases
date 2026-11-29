@@ -10,7 +10,7 @@ const path = require("node:path");
 const { execFileSync, spawnSync } = require("node:child_process");
 
 const PKG_VERSION = require("../package.json").version;
-const VERSION = process.env.AXON_VERSION || (PKG_VERSION.startsWith("@") ? "5.3.0" : PKG_VERSION);
+const VERSION = process.env.AXON_VERSION || (PKG_VERSION.startsWith("@") ? "5.4.0" : PKG_VERSION);
 const DEFAULT_BASE = "https://github.com/guercheLE/axon-releases/releases/download";
 
 function targetTriple(platform = process.platform, arch = process.arch) {
