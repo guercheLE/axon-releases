@@ -5,8 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Axon — semantic code intelligence for AI agents and humans</title>
 <meta name="description" content="Axon builds a local, incremental graph of your codebase so you can search for concepts, trace flows, inspect impact, assemble context and explore the repository in a browser or through MCP.">
+<link rel="canonical" href="https://guerchele.github.io/axon-releases/">
+<meta name="theme-color" content="#0969da">
+<link rel="icon" href="data:,">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://guerchele.github.io/axon-releases/">
 <meta property="og:title" content="Axon — semantic code intelligence for AI agents and humans">
-<meta property="og:description" content="Give your coding agent a map of the codebase: search, call graphs, impact analysis and architecture, over MCP.">
+<meta property="og:description" content="Give your coding agent a map of the codebase: search, call graphs, impact analysis and architecture, over MCP. Free to try on repos up to 10,000 lines of code.">
 <style>
   :root {
     --bg: #ffffff; --bg2: #f6f8fa; --fg: #1f2328; --muted: #59636e; --border: #d1d9e0;
@@ -21,7 +26,8 @@
     }
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   body { margin: 0; background: var(--bg); color: var(--fg);
          font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
   a { color: var(--accent); text-decoration: none; }
@@ -33,9 +39,7 @@
   .brand:hover { text-decoration: none; }
   .logo { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center;
           background: var(--fg); color: var(--bg); font: 700 15px var(--mono); }
-  .nav-links { display: flex; gap: 22px; font-size: 14.5px; }
-  .nav-links a { color: var(--muted); }
-  .nav-links a:hover { color: var(--fg); text-decoration: none; }
+  nav .btn { padding: 8px 16px; font-size: 14.5px; }
 
   .hero { padding: 72px 0 56px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
   .eyebrow { display: inline-flex; gap: 8px; align-items: center; font: 600 12.5px var(--mono); color: var(--muted);
@@ -58,6 +62,28 @@
           border: 1px solid var(--border); border-radius: 7px; padding: 6px 12px; cursor: pointer; }
   .copy.done { color: var(--ok); border-color: var(--ok); }
   .alt { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
+  .term-wrap { margin: 0; }
+  .hero > * { min-width: 0; }
+  .proof { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin: 0; padding: 0; list-style: none; }
+  .proof li { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; font-size: 14.5px; color: var(--muted); }
+  .proof b { display: block; color: var(--fg); font-size: 16px; }
+  .mid-cta { text-align: center; margin-top: 34px; }
+  .langgrp { display: grid; grid-template-columns: 170px 1fr; gap: 10px 18px; align-items: start; margin: 0 0 14px; }
+  .langgrp h3 { margin: 6px 0 0; font-size: 14px; color: var(--muted); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .chips li { border: 1px solid var(--border); border-radius: 8px; padding: 5px 12px; font: 600 13.5px var(--mono); background: var(--bg); }
+  .chips li.hl { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+  .chips li small { font: 12px var(--mono); color: var(--muted); font-weight: 400; }
+  .phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: ph; }
+  .phases li { border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; background: var(--bg); }
+  .phases li::before { counter-increment: ph; content: counter(ph); font: 600 12px var(--mono); color: var(--muted); }
+  .phases h3 { margin: 4px 0 4px; font-size: 15.5px; }
+  .phases p { margin: 0; color: var(--muted); font-size: 14px; }
+  .phases .opt { font: 600 11px var(--mono); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px; }
+  .faq { display: grid; gap: 10px; max-width: 760px; }
+  .faq details { border: 1px solid var(--border); border-radius: 10px; padding: 0 18px; background: var(--bg); }
+  .faq summary { cursor: pointer; font-weight: 600; padding: 14px 0; }
+  .faq p { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
 
   .term { background: var(--term-bg); color: var(--term-fg); border-radius: 14px; border: 1px solid #30363d;
           box-shadow: 0 24px 60px -20px rgba(0,0,0,.35); overflow: hidden; }
@@ -97,58 +123,49 @@
   footer nav { padding: 0; display: flex; gap: 18px; }
   footer a { color: var(--muted); }
 
-  .docs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .doc { border: 1px solid var(--border); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 6px; }
-  .doc h3 { margin: 0; font-size: 17px; }
-  .doc p { margin: 0 0 12px; color: var(--muted); font-size: 14.5px; flex: 1; }
-  .doc .links { display: flex; gap: 10px; flex-wrap: wrap; }
-  .doc .btn { padding: 8px 16px; font-size: 14.5px; }
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; padding-top: 40px; gap: 36px; }
-    .grid, .steps { grid-template-columns: 1fr 1fr; }
-    .nav-links a.hide-sm { display: none; }
+    .grid, .steps, .proof { grid-template-columns: 1fr 1fr; }
+    .phases { grid-template-columns: 1fr 1fr; }
+    .langgrp { grid-template-columns: 1fr; gap: 6px; }
   }
-  @media (max-width: 560px) { .grid, .steps, .docs { grid-template-columns: 1fr; } .cta-box { padding: 28px 18px; } }
+  @media (max-width: 560px) { .grid, .steps, .proof, .phases { grid-template-columns: 1fr; } .cta-box { padding: 28px 18px; }
+    .hero { padding-bottom: 32px; } .oneliner .os { display: none; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav aria-label="Main">
     <a class="brand" href="./"><span class="logo" aria-hidden="true">ax</span> Axon</a>
-    <div class="nav-links">
-      <a class="hide-sm" href="#features">Features</a>
-      <a class="hide-sm" href="#how">How it works</a>
-      <a href="#docs">Docs</a>
-      <a href="install.html">Install</a>
-      <a href="https://github.com/guercheLE/axon-releases/releases" target="_blank" rel="noopener">Releases</a>
-    </div>
+    <a class="btn primary" href="install.html" data-cta="header">Try Axon free</a>
   </nav>
 
   <header class="hero">
     <div>
       <div class="eyebrow"><span id="ver">latest release</span> <b>●</b> macOS · Linux · Windows</div>
       <h1>Give your coding agent a map of the codebase.</h1>
-      <p class="lead">Axon builds a local, incremental graph of your codebase. Agents and people can use it to search
-        for concepts, trace flows, inspect impact, assemble context and explore the repository, either in a browser
-        or through MCP. It only reads your code and never writes to your repositories.</p>
+      <p class="lead">Rust, Python, TypeScript, Java, Go, C#, COBOL and more, indexed into one local graph.
+        Search by concept, trace flows and see what a change will break before your agent makes it.
+        Axon only reads your code.</p>
       <div class="ctas">
-        <a class="btn primary" href="install.html">Install Axon →</a>
-        <a class="btn" href="#features">See what it does</a>
+        <a class="btn primary" href="install.html" data-cta="hero">Install Axon and try it free →</a>
       </div>
       <div class="oneliner" role="group" aria-label="Quick install command">
         <span class="os" id="os-label">macOS / Linux</span>
         <code id="cmd">curl -fsSL https://guerchele.github.io/axon-releases/install.sh | sh</code>
         <button class="copy" type="button" id="copy">Copy</button>
       </div>
-      <div class="alt">Also on <a href="install.html#homebrew">Homebrew</a>, <a href="install.html#winget">winget</a>,
+      <div class="alt">Free to try on repos up to 10,000 lines of code. Larger repos need a monthly subscription (US$10/month); Axon guides you through it the first time you need it. Also on
+        <a href="install.html#homebrew">Homebrew</a>, <a href="install.html#winget">winget</a>,
         <a href="install.html#scoop">Scoop</a> and <a href="install.html#apt">APT</a>.</div>
     </div>
 
-    <div class="term" aria-label="Example terminal session">
+    <figure class="term term-wrap">
+      <figcaption class="sr-only">Example terminal session: install Axon, index a repository, then search, trace and check impact.</figcaption>
       <div class="term-bar"><i></i><i></i><i></i></div>
 <pre><span class="p">$ </span>brew install guerchele/tap/axon
 <span class="p">$ </span>axon --version
-axon <span class="acc" id="term-ver">5.3.0</span>
+axon <span class="acc" id="term-ver">5.4.1</span>
 
 <span class="p">$ </span>axon index ~/src/app
 <span class="dim">==&gt; scan: 3866 files discovered, 3866 to index</span>
@@ -159,27 +176,61 @@ axon <span class="acc" id="term-ver">5.3.0</span>
 <span class="p">$ </span>axon trace PaymentService ProcessPayment
 <span class="p">$ </span>axon impact PaymentService
 <span class="p">$ </span>axon explore   <span class="dim"># opens the Explorer</span></pre>
-    </div>
+    </figure>
   </header>
 </div>
 
+<section id="languages">
+  <div class="wrap">
+    <h2>One graph for your whole stack, from Rust to COBOL</h2>
+    <p class="sub">Axon recognises files by extension and parses them into symbols (modules, types, functions, methods, variables) and the calls, imports and references between them. Mainframe code is a first-class citizen, not an afterthought.</p>
+    <div class="langgrp"><h3>Systems &amp; backend</h3>
+      <ul class="chips"><li>Rust</li><li>Go</li><li>Java</li><li>Kotlin</li><li>C#</li><li>Visual Basic .NET</li><li>C</li><li>C++</li><li>Swift</li><li>Dart</li></ul></div>
+    <div class="langgrp"><h3>Web &amp; scripting</h3>
+      <ul class="chips"><li>TypeScript</li><li>JavaScript</li><li>Python</li><li>PHP</li><li>Ruby</li><li>Perl</li></ul></div>
+    <div class="langgrp"><h3>Mainframe</h3>
+      <ul class="chips"><li class="hl">COBOL <small>CICS · DB2 · IMS</small></li><li class="hl">JCL</li><li class="hl">CICS BMS maps</li><li class="hl">CICS CSD</li></ul></div>
+    <div class="langgrp"><h3>Data</h3>
+      <ul class="chips"><li>SQL <small>DB2 · T-SQL · Oracle PL/SQL · PostgreSQL · MySQL</small></li></ul></div>
+    <div class="langgrp"><h3>Config &amp; UI</h3>
+      <ul class="chips"><li>TOML · YAML · JSON · XML · Dockerfile · .env</li><li>HTML · CSS/SCSS · Vue · Svelte · Razor · JSP · and more</li></ul></div>
+    <p class="sub" style="margin:14px 0 0">It also recognises HTTP endpoints (Express, ASP.NET, Spring, FastAPI, Flask, gin, net/http), CLI commands, database reads and writes, and stored procedures, so <code>axon impact</code> can say which endpoint or command a deep change reaches.</p>
+  </div>
+</section>
+
+<section id="indexing">
+  <div class="wrap">
+    <h2>Eight kinds of indexing, one local database</h2>
+    <p class="sub">Each run builds the graph in eight phases. You see them live in your terminal, and a re-index only reprocesses what changed.</p>
+    <ol class="phases">
+      <li><h3>Files</h3><p>Scans the folder and counts lines.</p></li>
+      <li><h3>Symbols</h3><p>Tree-sitter parses every file into modules, types, functions, methods and variables.</p></li>
+      <li><h3>Names &amp; text</h3><p>Lexical index behind grep and search.</p></li>
+      <li><h3>Relationships</h3><p>Links calls, imports and types across files.</p></li>
+      <li><h3>Domain</h3><p>Endpoints, SQL tables, CLI commands and mainframe programs.</p></li>
+      <li><h3>Language servers <span class="opt">optional</span></h3><p>Compiler-grade evidence that confirms and adds edges.</p></li>
+      <li><h3>Semantic vectors <span class="opt">optional</span></h3><p>Search by meaning: “payment retry policy”.</p></li>
+      <li><h3>Git history</h3><p>Commits per symbol, for history and hotspots.</p></li>
+    </ol>
+    <div class="mid-cta"><a class="btn primary" href="install.html" data-cta="indexing">Index my codebase →</a></div>
+  </div>
+</section>
+
 <section id="features">
   <div class="wrap">
-    <h2>Index once, query many ways</h2>
-    <p class="sub">Search, grep, symbols, callers and callees, trace, impact, history, architecture and context all come from one local graph. You can use them from the CLI, the Explorer or any MCP client.</p>
+    <h2>Stop your agent from guessing</h2>
+    <p class="sub">Index once, then get answers from one local graph in the CLI, the Explorer or any MCP client.</p>
     <div class="grid">
-      <div class="feat"><div class="ico">⌕</div><h3>Semantic search</h3>
-        <p>Search for concepts as well as strings (<code>axon search "payment retry policy"</code>), plus grep, symbols, definitions and references.</p></div>
-      <div class="feat"><div class="ico">⇄</div><h3>Call graphs</h3>
-        <p>Who calls this, what does it call, and how execution gets from A to B: <code>callers</code>, <code>callees</code>, <code>trace</code>.</p></div>
-      <div class="feat"><div class="ico">◎</div><h3>Impact &amp; context</h3>
-        <p>See what a change will affect before an agent makes it, then assemble task-focused context: <code>axon context X --task "…"</code>.</p></div>
-      <div class="feat"><div class="ico">▦</div><h3>Architecture</h3>
-        <p>Communities, inferred layers and dependency cycles, plus optional policy rules to flag forbidden dependencies.</p></div>
-      <div class="feat"><div class="ico">⟲</div><h3>Works with MCP clients</h3>
-        <p>Connect Claude Desktop, Cursor, VS Code or Copilot CLI over stdio or local HTTP. History and hotspots come from git.</p></div>
-      <div class="feat"><div class="ico">⌫</div><h3>Multi-repo &amp; Explorer</h3>
-        <p>Index a <code>.code-workspace</code> to federate many repos with cross-repo edges. <code>axon explore</code> opens a graph and code browser.</p></div>
+      <div class="feat"><div class="ico">⌕</div><h3>Find code by what it does</h3>
+        <p>Search for concepts, not just strings: <code>axon search "payment retry policy"</code>. Grep, symbols, definitions and references are there too.</p></div>
+      <div class="feat"><div class="ico">⇄</div><h3>Know who calls what</h3>
+        <p>See callers, callees and how execution gets from A to B with <code>callers</code>, <code>callees</code> and <code>trace</code>.</p></div>
+      <div class="feat"><div class="ico">◎</div><h3>See the blast radius before the edit</h3>
+        <p>Check what a change will affect, then hand your agent task-focused context: <code>axon context X --task "…"</code>.</p></div>
+      <div class="feat"><div class="ico">▦</div><h3>Understand and protect your architecture</h3>
+        <p>Spot communities, layers and dependency cycles across one repo or many, and flag forbidden dependencies with optional policy rules.</p></div>
+      <div class="feat"><div class="ico">⟲</div><h3>Keep using the agent you already have</h3>
+        <p>Connect Claude Desktop, Cursor, VS Code or Copilot CLI over stdio or local HTTP. Or browse the graph yourself with <code>axon explore</code>.</p></div>
     </div>
   </div>
 </section>
@@ -193,30 +244,37 @@ axon <span class="acc" id="term-ver">5.3.0</span>
       <div class="step"><h3>Index</h3><p><code>axon index ~/src/app</code> builds an incremental graph of a folder or a <code>.code-workspace</code>.</p></div>
       <div class="step"><h3>Ask</h3><p>Query from the CLI, open the Explorer, or connect your agent over MCP.</p></div>
     </div>
+    <div class="mid-cta"><a class="btn primary" href="install.html" data-cta="mid">Map my codebase →</a></div>
   </div>
 </section>
 
-<section id="docs">
+<section id="trust">
   <div class="wrap">
-    <h2>Documentation</h2>
-    <p class="sub">The manuals for the current release, to read online or download as PDF.</p>
-    <div class="docs">
-      <div class="doc">
-        <h3>User Manual</h3>
-        <p>Indexing, the CLI, the Explorer, the MCP tools for your AI assistant, every supported language (including COBOL, JCL, BMS and CICS), language servers, semantic vectors, every setting, licensing and troubleshooting.</p>
-        <div class="links">
-          <a class="btn primary" href="manuals/user.html">Read online</a>
-          <a class="btn" href="manuals/user.pdf" download>PDF</a>
-        </div>
-      </div>
-      <div class="doc">
-        <h3>Installation Manual</h3>
-        <p>Installing with the script, Homebrew, winget, Scoop, APT, RPM or a release archive. Also covers connecting an MCP client, verifying, upgrading and uninstalling.</p>
-        <div class="links">
-          <a class="btn primary" href="manuals/installation.html">Read online</a>
-          <a class="btn" href="manuals/installation.pdf" download>PDF</a>
-        </div>
-      </div>
+    <h2>Built to be verified, not just trusted</h2>
+    <p class="sub">Every claim here is something you can check yourself while you try it.</p>
+    <ul class="proof">
+      <li><b>Read-only</b>Axon never writes to your repositories.</li>
+      <li><b>Local analysis</b>The index lives in Axon's own data folder, not in your repo.</li>
+      <li><b>Checksummed downloads</b>SHA-256 checksums for every file; the install scripts verify them.</li>
+      <li><b>Signed APT repository</b>Upgrades arrive with <code>apt upgrade</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions before you install</h2>
+    <div class="faq">
+      <details><summary>Can I try Axon for free?</summary>
+        <p>Yes. Axon is free on repos up to 10,000 lines of code, with no licence or account. Above that you need a monthly subscription: US$10 per month, one plan, up to 3 devices. There is nothing to set up in advance: the first time you index or query a larger repo, Axon tells you how to subscribe, and you activate your machine once with the key you receive.</p></details>
+      <details><summary>Will it change my code or repositories?</summary>
+        <p>No. Axon only reads your code. Analysis is local and read-only, and the index is kept in Axon's own data folder.</p></details>
+      <details><summary>Which AI tools does it work with?</summary>
+        <p>Any MCP client, including Claude Desktop, Cursor, VS Code and Copilot CLI, over stdio or local HTTP.</p></details>
+      <details><summary>Which languages and platforms are supported?</summary>
+        <p>macOS, Linux and Windows. Languages are listed above, from Rust, Python and TypeScript to COBOL, JCL, BMS and SQL. Semantic search is not available on Intel Macs.</p></details>
+      <details><summary>How much setup does it need?</summary>
+        <p>One command. Axon is a single binary with no runtime. In the example session above, indexing 3,866 files took under 20 seconds.</p></details>
     </div>
   </div>
 </section>
@@ -224,14 +282,13 @@ axon <span class="acc" id="term-ver">5.3.0</span>
 <section>
   <div class="wrap">
     <div class="cta-box">
-      <h2>Ready to try it?</h2>
-      <p class="sub">There are install scripts and packages for every platform, and SHA-256 checksums for every file.</p>
+      <h2>Give your agent the map today</h2>
+      <p class="sub">Install with one command or your package manager, index a folder, and ask your first question in minutes.</p>
       <ul class="platforms" style="justify-content:center">
         <li>Homebrew</li><li>winget</li><li>Scoop</li><li>APT</li><li>RPM</li><li>Shell script</li><li>PowerShell</li>
       </ul>
       <div class="ctas">
-        <a class="btn primary" href="install.html">Go to installation →</a>
-        <a class="btn" href="https://github.com/guercheLE/axon-releases/releases" target="_blank" rel="noopener">Release notes</a>
+        <a class="btn primary" href="install.html" data-cta="final">Install Axon now →</a>
       </div>
     </div>
   </div>
@@ -239,15 +296,7 @@ axon <span class="acc" id="term-ver">5.3.0</span>
 
 <div class="wrap">
   <footer>
-    <span>© <span id="yr"></span> Luciano Guerche · Axon · MIT License</span>
-    <nav aria-label="Footer">
-      <a href="install.html">Install</a>
-      <a href="manuals/user.html">User Manual</a>
-      <a href="manuals/installation.html">Installation Manual</a>
-      <a href="https://github.com/guercheLE/axon-releases/releases" target="_blank" rel="noopener">Releases</a>
-      <a href="install.sh">install.sh</a>
-      <a href="install.ps1">install.ps1</a>
-    </nav>
+    <span>© <span id="yr"></span> Luciano Guerche · Axon</span>
   </footer>
 </div>
 
@@ -256,6 +305,14 @@ axon <span class="acc" id="term-ver">5.3.0</span>
   const SITE = new URL('.', location.href).href.replace(/\/$/, '');
   const $ = (id) => document.getElementById(id);
   $('yr').textContent = new Date().getFullYear();
+
+  // Key events for a tag manager (GTM/GA4), once one is added with consent handling. Inert until then.
+  const track = (event, data) => (window.dataLayer = window.dataLayer || []).push({ event, ...data });
+  document.querySelectorAll('a[data-cta]').forEach((a) => {
+    // Keep UTM parameters so the install page still knows which campaign sent the visitor
+    if (location.search) a.href += location.search;
+    a.addEventListener('click', () => track('install_cta_click', { cta_location: a.dataset.cta }));
+  });
 
   // Show the right one-liner for the visitor's OS
   const ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.userAgent;
@@ -270,6 +327,7 @@ axon <span class="acc" id="term-ver">5.3.0</span>
   $('copy').onclick = async () => {
     const b = $('copy');
     try { await navigator.clipboard.writeText($('cmd').textContent); } catch {}
+    track('copy_install_command', { os: $('os-label').textContent });
     b.textContent = 'Copied'; b.classList.add('done');
     setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1500);
   };
