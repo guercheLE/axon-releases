@@ -69,7 +69,7 @@
   .msg.err { color: var(--warn); }
   footer { color: var(--muted); font-size: 12.5px; margin-top: 36px; display: flex; gap: 16px; flex-wrap: wrap; }
   .scroll { overflow-x: auto; }
-  .docs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 18px; }
+  .docs { display: grid; gap: 18px; padding: 18px; }
   .doc { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 6px; }
   .doc h3 { margin: 0; font-size: 15px; }
   .doc p { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; flex: 1; }
@@ -79,7 +79,6 @@
   .btn:hover { text-decoration: none; background: var(--bg2); }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
   .btn.primary:hover { background: var(--accent); filter: brightness(1.08); }
-  @media (max-width: 560px) { .docs { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -136,14 +135,6 @@
         <div class="links">
           <a class="btn primary" href="manuals/user.html">Read online</a>
           <a class="btn" href="manuals/user.pdf" download>PDF</a>
-        </div>
-      </div>
-      <div class="doc">
-        <h3>Installation Manual</h3>
-        <p>Installing with the script, Homebrew, winget, Scoop, APT, RPM or a release archive. Also covers connecting an MCP client, verifying, upgrading and uninstalling.</p>
-        <div class="links">
-          <a class="btn primary" href="manuals/installation.html">Read online</a>
-          <a class="btn" href="manuals/installation.pdf" download>PDF</a>
         </div>
       </div>
     </div>
