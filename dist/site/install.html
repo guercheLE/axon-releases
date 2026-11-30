@@ -69,6 +69,17 @@
   .msg.err { color: var(--warn); }
   footer { color: var(--muted); font-size: 12.5px; margin-top: 36px; display: flex; gap: 16px; flex-wrap: wrap; }
   .scroll { overflow-x: auto; }
+  .docs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 18px; }
+  .doc { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .doc h3 { margin: 0; font-size: 15px; }
+  .doc p { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; flex: 1; }
+  .doc .links { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { display: inline-flex; font-weight: 600; font-size: 13.5px; padding: 7px 14px; border-radius: 8px;
+         border: 1px solid var(--border); color: var(--fg); background: var(--bg); }
+  .btn:hover { text-decoration: none; background: var(--bg2); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .btn.primary:hover { background: var(--accent); filter: brightness(1.08); }
+  @media (max-width: 560px) { .docs { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -111,6 +122,31 @@
       <a class="meta" id="rel-link" href="#" target="_blank" rel="noopener">View on GitHub ↗</a>
     </div>
     <div class="notes" id="notes"></div>
+  </section>
+
+  <section class="card" id="docs" aria-labelledby="docs-h">
+    <div class="card-h">
+      <h2 id="docs-h">Documentation</h2>
+      <span class="meta">For the current release</span>
+    </div>
+    <div class="docs">
+      <div class="doc">
+        <h3>User Manual</h3>
+        <p>Indexing, the CLI, the Explorer, the MCP tools for your AI assistant, every supported language (including COBOL, JCL, BMS and CICS), language servers, semantic vectors, every setting, licensing and troubleshooting.</p>
+        <div class="links">
+          <a class="btn primary" href="manuals/user.html">Read online</a>
+          <a class="btn" href="manuals/user.pdf" download>PDF</a>
+        </div>
+      </div>
+      <div class="doc">
+        <h3>Installation Manual</h3>
+        <p>Installing with the script, Homebrew, winget, Scoop, APT, RPM or a release archive. Also covers connecting an MCP client, verifying, upgrading and uninstalling.</p>
+        <div class="links">
+          <a class="btn primary" href="manuals/installation.html">Read online</a>
+          <a class="btn" href="manuals/installation.pdf" download>PDF</a>
+        </div>
+      </div>
+    </div>
   </section>
 
   <footer>
