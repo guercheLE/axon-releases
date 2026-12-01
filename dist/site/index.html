@@ -111,6 +111,22 @@
   .step h3 { margin: 0 0 6px; font-size: 16.5px; }
   .step p { margin: 0; color: var(--muted); font-size: 14.5px; }
 
+  .mcp-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; align-items: start; }
+  .mcp-cards { display: grid; gap: 12px; }
+  .mcp-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; background: var(--bg); }
+  .mcp-card h3 { margin: 0 0 4px; font-size: 15.5px; }
+  .mcp-card p { margin: 0; color: var(--muted); font-size: 14px; }
+  .mcp-card code { font: 12.5px var(--mono); color: var(--fg); background: var(--bg2); padding: 1px 5px; border-radius: 4px; }
+  .cmp-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .cmp th, .cmp td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .cmp th { background: var(--bg2); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .cmp tr:last-child td { border-bottom: 0; }
+  .cmp td:first-child { font-weight: 600; width: 18%; white-space: nowrap; }
+  .cmp td.with { background: color-mix(in srgb, var(--accent-bg) 45%, var(--bg)); }
+  .cmp strong { color: var(--fg); }
+  .cmp code { font: 12.5px var(--mono); color: var(--fg); background: var(--bg2); padding: 1px 5px; border-radius: 4px; }
+
   .platforms { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 30px; padding: 0; list-style: none; }
   .platforms li { border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; font-size: 14px; background: var(--bg2); }
   .cta-box { border: 1px solid var(--border); border-radius: 16px; padding: 40px; text-align: center; background: var(--bg2); }
@@ -124,7 +140,8 @@
   footer a { color: var(--muted); }
 
   @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; padding-top: 40px; gap: 36px; }
+    .hero, .mcp-grid { grid-template-columns: 1fr; }
+    .hero { padding-top: 40px; gap: 36px; }
     .grid, .steps, .proof { grid-template-columns: 1fr 1fr; }
     .phases { grid-template-columns: 1fr 1fr; }
     .langgrp { grid-template-columns: 1fr; gap: 6px; }
@@ -161,7 +178,7 @@
     </div>
 
     <figure class="term term-wrap">
-      <figcaption class="sr-only">Example terminal session: install Axon, index a repository, then search, trace and check impact.</figcaption>
+      <figcaption class="sr-only">Example terminal session: install Axon, index a repository, register the MCP server, then query and explore.</figcaption>
       <div class="term-bar"><i></i><i></i><i></i></div>
 <pre><span class="p">$ </span>brew install guerchele/tap/axon
 <span class="p">$ </span>axon --version
@@ -169,13 +186,15 @@ axon <span class="acc" id="term-ver">5.4.1</span>
 
 <span class="p">$ </span>axon index ~/src/app
 <span class="dim">==&gt; scan: 3866 files discovered, 3866 to index</span>
-<span class="ok">✔︎</span> filesystem  3866/3866 files  0.4s
-<span class="ok">✔︎</span> tree_sitter 3866/3866 files  18.9s
+<span class="ok">✔︎</span> filesystem  3866/3866 files  0.8s
+<span class="ok">✔︎</span> tree_sitter 3866/3866 files  39.4s
+<span class="ok">✔︎</span> resolver    3866/3866 files  62.1s
+<span class="ok">✔︎</span> domain      3866/3866 files  11.4s
+<span class="ok">✔︎</span> git_history 3866/3866 files  8.9s   <span class="dim">(~2m full; 0.6s incremental)</span>
 
-<span class="p">$ </span>axon search <span class="acc">"payment retry policy"</span>
-<span class="p">$ </span>axon trace PaymentService ProcessPayment
-<span class="p">$ </span>axon impact PaymentService
-<span class="p">$ </span>axon explore   <span class="dim"># opens the Explorer</span></pre>
+<span class="p">$ </span>axon setup claude --hooks       <span class="dim"># wires `axon serve` + auto-reindex</span>
+<span class="p">$ </span>axon serve                      <span class="dim"># MCP server (23 tools, stdio or HTTP)</span>
+<span class="p">$ </span>axon explore                    <span class="dim"># opens the Explorer in your browser</span></pre>
     </figure>
   </header>
 </div>
@@ -195,6 +214,81 @@ axon <span class="acc" id="term-ver">5.4.1</span>
     <div class="langgrp"><h3>Config &amp; UI</h3>
       <ul class="chips"><li>TOML · YAML · JSON · XML · Dockerfile · .env</li><li>HTML · CSS/SCSS · Vue · Svelte · Razor · JSP · and more</li></ul></div>
     <p class="sub" style="margin:14px 0 0">It also recognises HTTP endpoints (Express, ASP.NET, Spring, FastAPI, Flask, gin, net/http), CLI commands, database reads and writes, and stored procedures, so <code>axon impact</code> can say which endpoint or command a deep change reaches.</p>
+  </div>
+</section>
+
+<section id="mcp-server">
+  <div class="wrap">
+    <h2>Built for AI agents: <code>axon serve</code></h2>
+    <p class="sub"><code>axon serve</code> exposes your local code graph over the Model Context Protocol (MCP) so Claude, Cursor, VS Code, Codex and Copilot CLI query the map instead of reading dozens of files.</p>
+    <div class="mcp-grid">
+      <figure class="term term-wrap">
+        <figcaption class="sr-only">Registering axon serve with one command or running it over stdio or streamable HTTP.</figcaption>
+        <div class="term-bar"><i></i><i></i><i></i></div>
+<pre><span class="dim"># One-command client setup (+ PostToolUse auto-reindex hook)</span>
+<span class="p">$ </span>axon setup claude --hooks
+<span class="p">$ </span>axon setup cursor
+<span class="p">$ </span>axon setup vscode
+<span class="p">$ </span>axon setup --deeplink
+
+<span class="dim"># Default stdio transport (launched by your MCP client)</span>
+<span class="p">$ </span>axon serve
+
+<span class="dim"># Or loopback streamable HTTP with bearer auth</span>
+<span class="p">$ </span>export AXON_MCP_BEARER_TOKEN=<span class="acc">"replace-me"</span>
+<span class="p">$ </span>axon serve --http 127.0.0.1:8080</pre>
+      </figure>
+      <div class="mcp-cards">
+        <div class="mcp-card">
+          <h3>23 tools, 6 prompts, 6 resources</h3>
+          <p>Search, callers/callees, trace, impact, hierarchy, tests, diff safeguards (<code>code-safeguard</code>), architecture and <code>code-context</code> — plus slash-command workflows and live resource subscriptions.</p>
+        </div>
+        <div class="mcp-card">
+          <h3>Context-window safe by design</h3>
+          <p>Compact node tables, a 256 KiB response cap (<code>--max-response-bytes</code>) and cursor pagination prevent a single query from flooding your agent's context.</p>
+        </div>
+        <div class="mcp-card">
+          <h3>Always fresh, strictly scoped</h3>
+          <p>Every answer carries a <code>freshness</code> block flagging stale files, MCP <code>roots</code> confine which folders an agent may touch, and <code>PostToolUse</code> hooks re-index edited files automatically.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="comparison">
+  <div class="wrap">
+    <h2>With <code>axon serve</code> vs. without it</h2>
+    <p class="sub">What changes when your coding agent queries an indexed graph through <code>axon serve</code> instead of grepping and reading raw files.</p>
+    <div class="cmp-wrap">
+      <table class="cmp">
+        <thead>
+          <tr><th>Dimension</th><th>Without Axon (raw grep &amp; file reads)</th><th>With <code>axon serve</code> (MCP graph)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Tokens &amp; context window</td>
+            <td>Agents run repeated grep searches and pull whole 300–1,000 line files into context, burning <strong>50k–200k+ tokens</strong> on noisy matches and boilerplate.</td>
+            <td class="with">Compact node tables and <code>code-context</code> return only the relevant subgraph and slices — typically <strong>1–20 KB (~250–5,000 tokens)</strong>, bounded by a 256 KiB cap.</td>
+          </tr>
+          <tr>
+            <td>Speed &amp; tool turns</td>
+            <td>Tracing a call chain or blast radius across modules takes <strong>10–30 sequential turns</strong> of grep and file reads (tens of seconds of round-trips).</td>
+            <td class="with"><strong>1 tool call</strong> (<code>code-callers</code>, <code>code-trace</code>, <code>code-impact</code>) answers in <strong>~0.1–0.8 s</strong>; <code>code-safeguard</code> checks a diff on 250k LOC in <strong>~10–15 ms</strong>.</td>
+          </tr>
+          <tr>
+            <td>Accuracy &amp; blind spots</td>
+            <td>Text grep misses aliases, cross-file calls and polyglot links (e.g. COBOL → JCL → DB2, or HTTP endpoints → deep handlers) and confuses same-named symbols.</td>
+            <td class="with">Language-scoped resolution, confidence-tiered edges, test reachability (<code>code-tests</code>) and architecture policy checks catch real impact before edits.</td>
+          </tr>
+          <tr>
+            <td>Tool schema overhead</td>
+            <td>Ad-hoc shell scripts and custom prompts still leave the agent guessing how to navigate unfamiliar repos.</td>
+            <td class="with">All 23 MCP tool schemas fit in <strong>~4,550 tokens</strong> (compacted 64%), leaving maximum room for reasoning and code generation.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </section>
 
@@ -274,7 +368,7 @@ axon <span class="acc" id="term-ver">5.4.1</span>
       <details><summary>Which languages and platforms are supported?</summary>
         <p>macOS, Linux and Windows. Languages are listed above, from Rust, Python and TypeScript to COBOL, JCL, BMS and SQL. Semantic search is not available on Intel Macs.</p></details>
       <details><summary>How much setup does it need?</summary>
-        <p>One command. Axon is a single binary with no runtime. In the example session above, indexing 3,866 files took under 20 seconds.</p></details>
+        <p>One command. Axon is a single binary with no runtime. A full 8-phase index of ~4,000 files (~1M lines of code) takes roughly 1.5–2.5 minutes on an Apple Silicon laptop, and incremental re-indexes when files change take under a second. Connect your AI agent in one step with <code>axon setup claude --hooks</code> (or <code>cursor</code>, <code>vscode</code>, <code>codex</code>).</p></details>
     </div>
   </div>
 </section>
