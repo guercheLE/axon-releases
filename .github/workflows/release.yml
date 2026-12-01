@@ -383,8 +383,11 @@ jobs:
         if: env.PRERELEASE != 'true'
         run: |
           set -euo pipefail
-          mkdir -p bucket
-          cp rendered/scoop/axon.json bucket/axon.json
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone --quiet --depth 1 --branch main "$url" scoop
+          mkdir -p scoop/bucket
+          cp rendered/scoop/axon.json scoop/bucket/axon.json
+          cd scoop
           git add bucket/axon.json
           if ! git diff --cached --quiet; then
             git commit --quiet -m "scoop: axon $TAG"
