@@ -8,7 +8,6 @@
 #   6. opens a winget-pkgs PR for the new version
 #
 # Triggers:
-#   - hourly: publishes the newest stable vX.Y.Z tag of guercheLE/axon that has no release here yet
 #   - manually: Actions > Release > Run workflow (any tag, incl. pre-releases; "force" re-publishes;
 #     "site_only" refreshes the website and manuals without building)
 #
@@ -28,8 +27,6 @@
 name: Release
 
 on:
-  schedule:
-    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       tag:
