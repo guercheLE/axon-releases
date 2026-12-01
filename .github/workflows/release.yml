@@ -244,7 +244,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write          # release, gh-pages and bucket/ in this repo
-      pages: write             # request a Pages build after pushing gh-pages
     env:
       TAG: ${{ needs.meta.outputs.tag }}
       VERSION: ${{ needs.meta.outputs.version }}
@@ -379,8 +378,6 @@ jobs:
           git add -A
           git commit --quiet -m "Publish $TAG"
           git push --quiet --force origin publish:gh-pages
-          # Pushes made with GITHUB_TOKEN don't trigger the Pages build by themselves
-          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null
 
       - name: Update Scoop bucket (bucket/axon.json)
         if: env.PRERELEASE != 'true'
@@ -422,7 +419,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write          # gh-pages
-      pages: write             # request a Pages build
     env:
       GH_TOKEN: ${{ github.token }}
       DOCS_REF: ${{ needs.meta.outputs.docs_ref }}
@@ -459,7 +455,6 @@ jobs:
           git add -A
           git commit --quiet -m "Refresh website (manuals from $DOCS_REF)"
           git push --quiet --force origin publish:gh-pages
-          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null
 
   winget:
     needs: [meta, publish]
