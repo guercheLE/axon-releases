@@ -1,12 +1,12 @@
 {
-    "version": "5.5.0",
+    "version": "5.5.1",
     "description": "Semantic code intelligence for AI agents and humans",
     "homepage": "https://guerchele.github.io/axon-releases",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/guercheLE/axon-releases/releases/download/v5.5.0/axon-x86_64-pc-windows-msvc.zip",
-            "hash": "bb89fe3490b7ff930a6815209f31dd995e5a9163bed05b5be159125ab67a2ed3",
+            "url": "https://github.com/guercheLE/axon-releases/releases/download/v5.5.1/axon-x86_64-pc-windows-msvc.zip",
+            "hash": "fbc3ca571aff22130fd2f431654ac81b68e951c1f0eb9909afd30c7dfaf959ce",
             "extract_dir": "axon-x86_64-pc-windows-msvc"
         }
     },
