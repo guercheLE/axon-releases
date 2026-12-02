@@ -1,0 +1,95 @@
+Package: axon
+Architecture: arm64
+Version: 5.4.0-1
+Priority: optional
+Section: devel
+Maintainer: Luciano Evaristo Guerche <guerchele@gmail.com>
+Installed-Size: 113044
+Depends: libc6 (>= 2.38), libstdc++6, ca-certificates
+Filename: pool/main/a/axon/axon_5.4.0-1_arm64.deb
+Size: 31775346
+MD5sum: b9413461b872f929bd0728b76f7f00ce
+SHA1: 25a91d91b5d9106c56907af88a0e16465c63ee70
+SHA256: 2e4d6276d80ea6553050ce8ccadf5403f99ba4ac3079c8c0e24cda29ffcfce80
+SHA512: ab6ab2a1a465b33bc5c2c5a68c1b553f9f27498d362bd52c8ac21516c6eae57565a0a502d901d6e98e6bacde4a8085519bf8ce12a1644f7b888c92776101a7fe
+Homepage: https://guerchele.github.io/axon-releases
+Description: Semantic code intelligence for AI agents and humans. Axon builds a local,
+ incremental graph of your codebase for search, call graphs, impact analysis,
+ context assembly and an Explorer UI, and serves it to agents over MCP.
+
+Package: axon
+Architecture: arm64
+Version: 5.4.1-1
+Priority: optional
+Section: devel
+Maintainer: Luciano Evaristo Guerche <guerchele@gmail.com>
+Installed-Size: 113214
+Depends: libc6 (>= 2.38), libstdc++6, ca-certificates
+Filename: pool/main/a/axon/axon_5.4.1-1_arm64.deb
+Size: 31827928
+MD5sum: 068cb50734ec01a518f3596b0e8c134c
+SHA1: 2bd54d0d8d3c53a305520655358475a1f88db0c1
+SHA256: 2fa117587360a9cab1cb81e939af06fbb16a43705f0f7666a579c5e184975321
+SHA512: 2bfab61dfd18715be8097fc09ed07cf7dbcfdb91f40e2118db5eae2a09a15c4230ceafc634f7529a74486f21b7a1ec2c1548e5b2ba17e4545698af4985b4adbe
+Homepage: https://guerchele.github.io/axon-releases
+Description: Semantic code intelligence for AI agents and humans. Axon builds a local,
+ incremental graph of your codebase for search, call graphs, impact analysis,
+ context assembly and an Explorer UI, and serves it to agents over MCP.
+
+Package: axon
+Architecture: arm64
+Version: 5.5.0-1
+Priority: optional
+Section: devel
+Maintainer: Luciano Evaristo Guerche <guerchele@gmail.com>
+Installed-Size: 113488
+Depends: libc6 (>= 2.38), libstdc++6, ca-certificates
+Filename: pool/main/a/axon/axon_5.5.0-1_arm64.deb
+Size: 31931172
+MD5sum: 573bce0414f1ad6f2a96abf9ad352c5c
+SHA1: 005d01968dab9df12bada98cb7e88c29c749f755
+SHA256: 05199faaa008c31d7f13237d668bc06a4e1c5490df5d92a8afd7956544048fc1
+SHA512: 63c6292d9c4b88bcee79be173e961ee86f9c10ece7b1c088e1710d25324cf455a441776ba47bc8e44bfc47a18ccdf78bcaa1faf40fc992f06e9f5111d2f15b1d
+Homepage: https://guerchele.github.io/axon-releases
+Description: Semantic code intelligence for AI agents and humans. Axon builds a local,
+ incremental graph of your codebase for search, call graphs, impact analysis,
+ context assembly and an Explorer UI, and serves it to agents over MCP.
+
+Package: axon
+Architecture: arm64
+Version: 5.5.1-1
+Priority: optional
+Section: devel
+Maintainer: Luciano Evaristo Guerche <guerchele@gmail.com>
+Installed-Size: 113428
+Depends: libc6 (>= 2.38), libstdc++6, ca-certificates
+Filename: pool/main/a/axon/axon_5.5.1-1_arm64.deb
+Size: 31932130
+MD5sum: e2e570689e98466f15fa0bb1adefc426
+SHA1: 41aff9ab4aac9e036c793e17a053975550c37103
+SHA256: ca0f4cea2ca00abe0a5eb85076cca91dbeb67bb48157a2df12db150749b25b59
+SHA512: c97df755ec4fbd321c86b055ef2e57bc8bc85e8ea377b742a958476c5661e5e7341d4530b4080e781bb676fbd979923181da1ad55d39920c017defed33dfc96c
+Homepage: https://guerchele.github.io/axon-releases
+Description: Semantic code intelligence for AI agents and humans. Axon builds a local,
+ incremental graph of your codebase for search, call graphs, impact analysis,
+ context assembly and an Explorer UI, and serves it to agents over MCP.
+
+Package: axon
+Architecture: arm64
+Version: 5.6.0-1
+Priority: optional
+Section: devel
+Maintainer: Luciano Evaristo Guerche <guerchele@gmail.com>
+Installed-Size: 113563
+Depends: libc6 (>= 2.38), libstdc++6, ca-certificates
+Filename: pool/main/a/axon/axon_5.6.0-1_arm64.deb
+Size: 31956660
+MD5sum: 6b995f13c7a589caccb3f24326fefa6b
+SHA1: 347a6ffa1f2c5cfa45b374818595607d5e3ed6e6
+SHA256: 53016d9a9b1d8f55aea25c05519b5fdcf3a4e285fdb07f5a5df3aceab4fe0621
+SHA512: d2b7bc793f6bb8af8fd981720f35b7f2763d64af1a50fa974fdb4fd87679119f78fb0263acc1fb70cd9bbe0efc5d81ff5a242df368639e03518ce7414cf7fbf6
+Homepage: https://guerchele.github.io/axon-releases
+Description: Semantic code intelligence for AI agents and humans. Axon builds a local,
+ incremental graph of your codebase for search, call graphs, impact analysis,
+ context assembly and an Explorer UI, and serves it to agents over MCP.
+

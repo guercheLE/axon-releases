@@ -1,0 +1,41 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Architectures: amd64 arm64
+Codename: stable
+Components: main
+Date: Wed, 02 Dec 2026 12:27:21 +0000
+Label: axon
+Origin: axon
+Suite: stable
+MD5Sum:
+ 56036dcb38ad2c25d819274eb170aed6             2356 Release
+ 884fddb755158cc028716be4583f59a6             4370 main/binary-amd64/Packages
+ 82cc9d19c9af281572ed7dc39b0d94c9             1404 main/binary-amd64/Packages.gz
+ 3c0a71042d143679fcb2eed944b6cdba             4370 main/binary-arm64/Packages
+ 3feb4985df1efe371f58dc9492c73736             1399 main/binary-arm64/Packages.gz
+SHA1:
+ 16d3f79d0e80992b9ab6c95a14038e6245bd29ea             2356 Release
+ c564e35c9f47934ef896d8bc98798ca2bf92adce             4370 main/binary-amd64/Packages
+ 0e34bf9d361ceb912563bea9480137265f3a6e50             1404 main/binary-amd64/Packages.gz
+ 96f40f9f86e1bcae0575199eb5884b29e51ed85c             4370 main/binary-arm64/Packages
+ 5ef2bd7aabd54ca3ee05567ec8ebee5725e8a412             1399 main/binary-arm64/Packages.gz
+SHA256:
+ fe2e953ab6a3413c04c3256c482abcd93315882708cd399a80966c592f6c0805             2356 Release
+ f224923d8e9531e0b0d1ad676ad4048627f07c6da0f1c505e7aea60f8c2a7f3a             4370 main/binary-amd64/Packages
+ 452120a91d470a72223be9e8f48e79ea277eeccb015f042fcef3cdf31d8ce1c0             1404 main/binary-amd64/Packages.gz
+ 3930641e8afbbb9d9ed769d254e346306cb1060d9fe60e59c0f081c94b835d69             4370 main/binary-arm64/Packages
+ f7d3601d46e0a74f6d1481a32ac9e731937b60c849f5251b18c3d2aec12eaf82             1399 main/binary-arm64/Packages.gz
+SHA512:
+ 5b6c8f2cbc3040a390c896ad3eb0fa853043d405f8cc82ba1e8d05f5a028e15d7d351ea4517614a5dc5cce8ddc07dfd164d35482c1759b1b36d43c330e1841bf             2356 Release
+ f357c2fa8b4b82f7314883a94bd0ee8ae7afc6adf02b19317b04d1257e3d2e796b9115cb86d35b8aa1d036a30ec4bfa4e237210d40eeee607da1adad6104d417             4370 main/binary-amd64/Packages
+ de47a971d9a4a532d1d1d3e11c7fd7fcd566503ed56baf0f197ea2825530e7047e13bf76cb15b4d46bafc7e2b15b1566dc681eac7edb32a7f06ae3e0f8adc626             1404 main/binary-amd64/Packages.gz
+ 0edcaee061d962a97b215da747cd5f3d35bf33d65bbf45129eab4a3aa1cc55ee568fb6bec13671c093e79301a1501b532aefc71d7ba472f35372c8b0155fc835             4370 main/binary-arm64/Packages
+ 6ed046f36dc0db884d1559701ab251c5f795b09dab74ea0d3191f63624b3572884aa064985ac67019e2eb710e302c4c4cd1bf97fc4552f9f8d8ec3b3fa93fcd2             1399 main/binary-arm64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQTlj/yOj8yrA7YoMSRyJWD0cXzJZAUCaxAOqQAKCRByJWD0cXzJ
+ZJA3AQCJM/2vSlc3gOab2k8sTZidBKp3Li/gf9MxV9cMyPZfAgEAsyxBrZrwZk9K
+ll2hHT3jvwafK9SAaXEy02pqea906Qk=
+=77Xa
+-----END PGP SIGNATURE-----
