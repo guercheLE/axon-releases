@@ -277,8 +277,12 @@ sudo apt update && sudo apt install ${CFG.bin}`, false, 'apt') +
     document.querySelectorAll('.copy').forEach((btn) => {
       btn.onclick = async () => {
         const text = btn.previousElementSibling.textContent;
-        const method = btn.closest('.method');
-        track('copy_install_command', { method: (method && method.id) || 'other', page: 'install' });
+        const method = btn.closest('.method'), panel = btn.closest('[id^="p-"]');
+        track('copy_install_command', {
+          os: panel ? panel.id.slice(2) : 'unknown',
+          method: method ? (method.id || method.querySelector('h3').firstChild.textContent.trim()) : 'other',
+          page: 'install',
+        });
         try { await navigator.clipboard.writeText(text); }
         catch { const r = document.createRange(); r.selectNodeContents(btn.previousElementSibling); getSelection().removeAllRanges(); getSelection().addRange(r); }
         btn.textContent = 'Copied'; btn.classList.add('done');
