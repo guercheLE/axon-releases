@@ -46,11 +46,14 @@
   a:hover { text-decoration: underline; }
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
 
-  nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 18px 0; }
   .brand { display: flex; align-items: center; gap: 10px; color: var(--fg); font-weight: 700; font-size: 18px; }
   .brand:hover { text-decoration: none; }
   .logo { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center;
           background: var(--fg); color: var(--bg); font: 700 15px var(--mono); }
+  .nav-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .nav-links a:not(.btn) { color: var(--muted); font-size: 14.5px; font-weight: 500; }
+  .nav-links a:not(.btn):hover { color: var(--fg); }
   nav .btn { padding: 8px 16px; font-size: 14.5px; }
 
   .hero { padding: 72px 0 56px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
@@ -146,10 +149,22 @@
   .cta-box .sub { margin: 0 auto 24px; }
   .cta-box .ctas { justify-content: center; margin: 0; }
 
-  footer { border-top: 1px solid var(--border); padding: 28px 0 48px; color: var(--muted); font-size: 13.5px;
-           display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-  footer nav { padding: 0; display: flex; gap: 18px; }
+  .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .plan { border: 1px solid var(--border); border-radius: 12px; padding: 24px; background: var(--bg); display: flex; flex-direction: column; gap: 10px; }
+  .plan.featured { border-color: var(--accent); background: color-mix(in srgb, var(--accent-bg) 35%, var(--bg)); }
+  .plan h3 { margin: 0; font-size: 18px; }
+  .plan-price { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; margin: 0; }
+  .plan-price span { font-size: 14.5px; font-weight: 500; color: var(--muted); }
+  .plan ul { margin: 4px 0 10px; padding-left: 18px; color: var(--muted); font-size: 14.5px; flex: 1; }
+  .plan li { margin-bottom: 6px; }
+  .plan-note { margin: 16px 0 0; font-size: 14px; color: var(--muted); }
+
+  footer { border-top: 1px solid var(--border); padding: 28px 0 48px; color: var(--muted); font-size: 13.5px; }
+  .foot-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px 24px; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 10px 18px; }
   footer a { color: var(--muted); }
+  footer a:hover { color: var(--fg); }
+  .disclaimer { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
 
   @media (max-width: 860px) {
     .hero, .mcp-grid { grid-template-columns: 1fr; }
@@ -158,6 +173,7 @@
     .phases { grid-template-columns: 1fr 1fr; }
     .langgrp { grid-template-columns: 1fr; gap: 6px; }
   }
+  @media (max-width: 640px) { .pricing-grid { grid-template-columns: 1fr; } }
   @media (max-width: 560px) { .grid, .steps, .proof, .phases { grid-template-columns: 1fr; } .cta-box { padding: 28px 18px; }
     .hero { padding-bottom: 32px; } .oneliner .os { display: none; } }
 </style>
@@ -169,7 +185,13 @@
 <div class="wrap">
   <nav aria-label="Main">
     <a class="brand" href="./"><span class="logo" aria-hidden="true">ax</span> Axon</a>
-    <a class="btn primary" href="install.html" data-cta="header">Try Axon free</a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#mcp-server">MCP Server</a>
+      <a href="#pricing">Pricing</a>
+      <a href="install.html">Install</a>
+      <a class="btn primary" href="install.html" data-cta="header">Try Axon free</a>
+    </div>
   </nav>
 
   <header class="hero">
@@ -370,12 +392,43 @@ axon <span class="acc" id="term-ver">5.4.1</span>
   </div>
 </section>
 
+<section id="pricing">
+  <div class="wrap">
+    <h2>Simple, transparent pricing</h2>
+    <p class="sub">Start free on smaller repositories with no account or card required. Subscribe only when you index projects larger than 10,000 lines of code.</p>
+    <div class="pricing-grid">
+      <div class="plan">
+        <h3>Free</h3>
+        <p class="plan-price">US$0 <span>up to 10,000 lines of code</span></p>
+        <ul>
+          <li>Full CLI, local Explorer, and all 23 MCP tools</li>
+          <li>No account, license key, or credit card needed</li>
+          <li>100% local execution with zero network calls</li>
+        </ul>
+        <div><a class="btn" href="install.html" data-cta="pricing-free">Install Axon free</a></div>
+      </div>
+      <div class="plan featured">
+        <h3>Axon Subscription</h3>
+        <p class="plan-price">US$10.00 <span>/ month</span></p>
+        <ul>
+          <li>Unlimited lines of code across any repository</li>
+          <li>Up to 3 devices (macOS, Linux, Windows, or CI)</li>
+          <li>Offline 7-day tokens; cancel any time via Stripe</li>
+          <li>7-day refund guarantee on new subscriptions</li>
+        </ul>
+        <div><a class="btn primary" href="https://stripe.guerche.digital/p/axon">Subscribe at Billing Hub →</a></div>
+      </div>
+    </div>
+    <p class="plan-note">Payments are processed securely by Stripe via <a href="https://stripe.guerche.digital/p/axon">stripe.guerche.digital</a>. Manage devices or cancel any time in the <a href="https://stripe.guerche.digital/account">Billing Portal</a>, or review our <a href="refunds.html">Cancellation &amp; Refund Policy</a>.</p>
+  </div>
+</section>
+
 <section id="faq">
   <div class="wrap">
     <h2>Questions before you install</h2>
     <div class="faq">
       <details><summary>Can I try Axon for free?</summary>
-        <p>Yes. Axon is free on repos up to 10,000 lines of code, with no licence or account. Above that you need a monthly subscription: US$10 per month, one plan, up to 3 devices. There is nothing to set up in advance: the first time you index or query a larger repo, Axon tells you how to subscribe, and you activate your machine once with the key you receive.</p></details>
+        <p>Yes. Axon is free on repos up to 10,000 lines of code, with no licence or account. Above that you need a monthly subscription: US$10.00 per month, one plan, up to 3 devices, processed via Stripe at <a href="https://stripe.guerche.digital/p/axon">stripe.guerche.digital/p/axon</a>. You can cancel any time in the <a href="https://stripe.guerche.digital/account">Billing Portal</a>, and new subscriptions include a 7-day refund window (<a href="refunds.html">Pricing &amp; Refund Policy</a>).</p></details>
       <details><summary>Will it change my code or repositories?</summary>
         <p>No. Axon only reads your code. Analysis is local and read-only, and the index is kept in Axon's own data folder.</p></details>
       <details><summary>Which AI tools does it work with?</summary>
@@ -405,7 +458,19 @@ axon <span class="acc" id="term-ver">5.4.1</span>
 
 <div class="wrap">
   <footer>
-    <span>© <span id="yr"></span> Luciano Guerche · Axon</span>
+    <div class="foot-row">
+      <span>© <span id="yr"></span> Luciano Evaristo Guerche (Guerche Digital) · Brazil · Support: <a href="mailto:guerchele@gmail.com">guerchele@gmail.com</a></span>
+      <div class="foot-links">
+        <a href="install.html">Install</a>
+        <a href="manuals/user.html">User Manual</a>
+        <a href="refunds.html">Pricing &amp; Refunds</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://stripe.guerche.digital/account">Billing Portal</a>
+        <a href="mailto:guerchele@gmail.com">Contact</a>
+      </div>
+    </div>
+    <p class="disclaimer">Axon is an independent software product created and published by Luciano Evaristo Guerche. It is not affiliated with, endorsed by, or sponsored by Axon Enterprise, Inc., Anthropic (Claude), Anysphere (Cursor), or Microsoft (VS Code / GitHub Copilot). Third-party product names are referenced solely to describe Model Context Protocol (MCP) interoperability.</p>
   </footer>
 </div>
 
