@@ -1,7 +1,7 @@
 <#
   axon installer for Windows (PowerShell 5.1+ and PowerShell 7+).
 
-    irm https://guerchele.github.io/axon-releases/install.ps1 | iex
+    irm https://axon.guerche.digital/install.ps1 | iex
 
   Options (environment variables):
     AXON_VERSION      version to install, e.g. 1.4.0 or v1.4.0   (default: latest)

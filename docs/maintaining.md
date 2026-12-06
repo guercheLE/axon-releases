@@ -11,7 +11,7 @@ guercheLE/axon (private) ── tag v5.4.0
 guercheLE/axon-releases (public) ── .github/workflows/release.yml  (hourly + manual)
    ├─ GitHub Release: tar.gz / zip / .deb / .rpm / SHA256SUMS
    ├─ bucket/axon.json                              (Scoop)
-   ├─ gh-pages → https://guerchele.github.io/axon-releases
+   ├─ gh-pages → https://axon.guerche.digital
    │     index.html (landing) · install.html · install.sh · install.ps1 · apt/ · latest.json
    │     manuals/ user + installation (HTML, PDF) from docs/manuals/dist of the release
    ├─► guercheLE/homebrew-tap  Formula/axon.rb      (write deploy key)

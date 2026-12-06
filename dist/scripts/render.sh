@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fill the packaging templates with a release's version and checksums.
 #
-#   VERSION=1.4.0 REPO=guerchele/axon-releases HOMEPAGE=https://guerchele.github.io/axon-releases \
+#   VERSION=1.4.0 REPO=guerchele/axon-releases HOMEPAGE=https://axon.guerche.digital \
 #     dist/scripts/render.sh path/to/SHA256SUMS out/
 #
 # Writes: out/homebrew/axon.rb, out/scoop/axon.json, out/winget/*.yaml

@@ -1,7 +1,7 @@
 #!/bin/sh
 # axon installer for macOS and Linux.
 #
-#   curl -fsSL https://guerchele.github.io/axon-releases/install.sh | sh
+#   curl -fsSL https://axon.guerche.digital/install.sh | sh
 #
 # Options (environment variables):
 #   AXON_VERSION      version to install, e.g. 1.4.0 or v1.4.0   (default: latest)
@@ -62,7 +62,7 @@ detect_target() {
         arch="arm64"
       fi ;;
     MINGW*|MSYS*|CYGWIN*)
-      err "on Windows use PowerShell:  irm https://guerchele.github.io/axon-releases/install.ps1 | iex" ;;
+      err "on Windows use PowerShell:  irm https://axon.guerche.digital/install.ps1 | iex" ;;
     *) err "unsupported OS: $os" ;;
   esac
   case "$arch" in

@@ -87,7 +87,7 @@ def test_render_sh() -> None:
             os.environ,
             VERSION="5.3.0",
             REPO="guercheLE/axon-releases",
-            HOMEPAGE="https://guerchele.github.io/axon-releases",
+            HOMEPAGE="https://axon.guerche.digital",
             TAG="v5.3.0",
             DATE="2026-11-28",
         )

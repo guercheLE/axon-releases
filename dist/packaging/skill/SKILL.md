@@ -5,7 +5,7 @@ description: Use Axon local deterministic code intelligence (`code-search`, `cod
 
 # Axon Code Intelligence Workflow
 
-Install prebuilt binaries from `https://guerchele.github.io/axon-releases` (`brew install guerchele/tap/axon`, `npx @guerchele/axon`, or `uvx --from axon-mcp axon`).
+Install prebuilt binaries from `https://axon.guerche.digital` (`brew install guerchele/tap/axon`, `npx @guerchele/axon`, or `uvx --from axon-mcp axon`).
 
 Use Axon MCP tools first instead of broad file-by-file grepping when inspecting architecture, call graphs, blast radius, or refactoring safety.
 
