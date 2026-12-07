@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google Tag Manager, with Consent Mode v2: ad/analytics storage is denied by default in the EEA, UK and Switzerland (no consent banner yet) and granted elsewhere -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('consent', 'default', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+  gtag('consent', 'default', {
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied',
+    region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']
+  });
+  (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WBB8Q5P4');
+</script>
+<!-- End Google Tag Manager -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Axon — semantic code intelligence for AI agents and humans</title>
+<meta name="description" content="Axon builds a local, incremental graph of your codebase so you can search for concepts, trace flows, inspect impact, assemble context and explore the repository in a browser or through MCP.">
+<link rel="canonical" href="https://axon.guerche.digital/">
+<meta name="theme-color" content="#0969da">
+<link rel="icon" href="data:,">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://axon.guerche.digital/">
+<meta property="og:title" content="Axon — semantic code intelligence for AI agents and humans">
+<meta property="og:description" content="Give your coding agent a map of the codebase: search, call graphs, impact analysis and architecture, over MCP. Free to try on repos up to 10,000 lines of code.">
+<style>
+  :root {
+    --bg: #ffffff; --bg2: #f6f8fa; --fg: #1f2328; --muted: #59636e; --border: #d1d9e0;
+    --accent: #0969da; --accent-fg: #ffffff; --accent-bg: #ddf4ff; --ok: #1a7f37;
+    --term-bg: #0d1117; --term-fg: #e6edf3; --term-dim: #8b949e; --term-ok: #3fb950; --term-acc: #79c0ff;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --bg2: #151b23; --fg: #e6edf3; --muted: #9198a1; --border: #30363d;
+      --accent: #4493f8; --accent-fg: #0d1117; --accent-bg: #121d2f; --ok: #3fb950; --term-bg: #010409;
+    }
+  }
+  * { box-sizing: border-box; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 18px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--fg); font-weight: 700; font-size: 18px; }
+  .brand:hover { text-decoration: none; }
+  .logo { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center;
+          background: var(--fg); color: var(--bg); font: 700 15px var(--mono); }
+  .nav-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .nav-links a:not(.btn) { color: var(--muted); font-size: 14.5px; font-weight: 500; }
+  .nav-links a:not(.btn):hover { color: var(--fg); }
+  nav .btn { padding: 8px 16px; font-size: 14.5px; }
+
+  .hero { padding: 72px 0 56px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+  .eyebrow { display: inline-flex; gap: 8px; align-items: center; font: 600 12.5px var(--mono); color: var(--muted);
+             border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; margin-bottom: 20px; }
+  .eyebrow b { color: var(--ok); font-weight: 600; }
+  h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; letter-spacing: -0.035em; margin: 0 0 18px; }
+  .lead { font-size: 18.5px; color: var(--muted); margin: 0 0 30px; max-width: 34em; }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15.5px;
+         padding: 12px 22px; border-radius: 10px; border: 1px solid var(--border); color: var(--fg); background: var(--bg); }
+  .btn:hover { text-decoration: none; background: var(--bg2); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .btn.primary:hover { filter: brightness(1.08); background: var(--accent); }
+
+  .oneliner { display: flex; align-items: center; gap: 10px; background: var(--bg2); border: 1px solid var(--border);
+              border-radius: 10px; padding: 6px 6px 6px 14px; font: 13.5px var(--mono); max-width: 560px; }
+  .oneliner code { flex: 1; overflow-x: auto; white-space: nowrap; }
+  .oneliner .os { color: var(--muted); font-family: inherit; font-size: 12px; white-space: nowrap; }
+  .copy { font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg);
+          border: 1px solid var(--border); border-radius: 7px; padding: 6px 12px; cursor: pointer; }
+  .copy.done { color: var(--ok); border-color: var(--ok); }
+  .alt { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
+  .term-wrap { margin: 0; }
+  .hero > * { min-width: 0; }
+  .proof { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin: 0; padding: 0; list-style: none; }
+  .proof li { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; font-size: 14.5px; color: var(--muted); }
+  .proof b { display: block; color: var(--fg); font-size: 16px; }
+  .mid-cta { text-align: center; margin-top: 34px; }
+  .langgrp { display: grid; grid-template-columns: 170px 1fr; gap: 10px 18px; align-items: start; margin: 0 0 14px; }
+  .langgrp h3 { margin: 6px 0 0; font-size: 14px; color: var(--muted); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .chips li { border: 1px solid var(--border); border-radius: 8px; padding: 5px 12px; font: 600 13.5px var(--mono); background: var(--bg); }
+  .chips li.hl { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+  .chips li small { font: 12px var(--mono); color: var(--muted); font-weight: 400; }
+  .phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: ph; }
+  .phases li { border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; background: var(--bg); }
+  .phases li::before { counter-increment: ph; content: counter(ph); font: 600 12px var(--mono); color: var(--muted); }
+  .phases h3 { margin: 4px 0 4px; font-size: 15.5px; }
+  .phases p { margin: 0; color: var(--muted); font-size: 14px; }
+  .phases .opt { font: 600 11px var(--mono); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px; }
+  .faq { display: grid; gap: 10px; max-width: 760px; }
+  .faq details { border: 1px solid var(--border); border-radius: 10px; padding: 0 18px; background: var(--bg); }
+  .faq summary { cursor: pointer; font-weight: 600; padding: 14px 0; }
+  .faq p { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+
+  .term { background: var(--term-bg); color: var(--term-fg); border-radius: 14px; border: 1px solid #30363d;
+          box-shadow: 0 24px 60px -20px rgba(0,0,0,.35); overflow: hidden; }
+  .term-bar { display: flex; gap: 7px; padding: 12px 14px; border-bottom: 1px solid #21262d; }
+  .term-bar i { width: 11px; height: 11px; border-radius: 50%; background: #30363d; display: block; }
+  .term pre { margin: 0; padding: 18px 20px 22px; font: 13px/1.75 var(--mono); overflow-x: auto; }
+  .p { color: var(--term-dim); user-select: none; }
+  .ok { color: var(--term-ok); } .acc { color: var(--term-acc); } .dim { color: var(--term-dim); }
+
+  section { padding: 56px 0; border-top: 1px solid var(--border); }
+  h2 { font-size: 30px; letter-spacing: -0.025em; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 34px; max-width: 40em; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .feat { border: 1px solid var(--border); border-radius: 12px; padding: 22px; background: var(--bg); }
+  .feat .ico { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-bg);
+               color: var(--accent); margin-bottom: 14px; }
+  .feat h3 { margin: 0 0 6px; font-size: 16.5px; }
+  .feat p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .feat code { font: 12.5px var(--mono); color: var(--fg); background: var(--bg2); padding: 1px 5px; border-radius: 4px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: s; }
+  .step { padding: 4px 0; }
+  .step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 30px; height: 30px;
+                  border-radius: 50%; border: 1px solid var(--border); font: 600 13px var(--mono); margin-bottom: 12px; }
+  .step h3 { margin: 0 0 6px; font-size: 16.5px; }
+  .step p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+  .mcp-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; align-items: start; }
+  .mcp-cards { display: grid; gap: 12px; }
+  .mcp-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; background: var(--bg); }
+  .mcp-card h3 { margin: 0 0 4px; font-size: 15.5px; }
+  .mcp-card p { margin: 0; color: var(--muted); font-size: 14px; }
+  .mcp-card code { font: 12.5px var(--mono); color: var(--fg); background: var(--bg2); padding: 1px 5px; border-radius: 4px; }
+  .cmp-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .cmp th, .cmp td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .cmp th { background: var(--bg2); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .cmp tr:last-child td { border-bottom: 0; }
+  .cmp td:first-child { font-weight: 600; width: 18%; white-space: nowrap; }
+  .cmp td.with { background: color-mix(in srgb, var(--accent-bg) 45%, var(--bg)); }
+  .cmp strong { color: var(--fg); }
+  .cmp code { font: 12.5px var(--mono); color: var(--fg); background: var(--bg2); padding: 1px 5px; border-radius: 4px; }
+
+  .platforms { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 30px; padding: 0; list-style: none; }
+  .platforms li { border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; font-size: 14px; background: var(--bg2); }
+  .cta-box { border: 1px solid var(--border); border-radius: 16px; padding: 40px; text-align: center; background: var(--bg2); }
+  .cta-box h2 { margin-bottom: 8px; }
+  .cta-box .sub { margin: 0 auto 24px; }
+  .cta-box .ctas { justify-content: center; margin: 0; }
+
+  .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .plan { border: 1px solid var(--border); border-radius: 12px; padding: 24px; background: var(--bg); display: flex; flex-direction: column; gap: 10px; }
+  .plan.featured { border-color: var(--accent); background: color-mix(in srgb, var(--accent-bg) 35%, var(--bg)); }
+  .plan h3 { margin: 0; font-size: 18px; }
+  .plan-price { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; margin: 0; }
+  .plan-price span { font-size: 14.5px; font-weight: 500; color: var(--muted); }
+  .plan ul { margin: 4px 0 10px; padding-left: 18px; color: var(--muted); font-size: 14.5px; flex: 1; }
+  .plan li { margin-bottom: 6px; }
+  .plan-note { margin: 16px 0 0; font-size: 14px; color: var(--muted); }
+
+  footer { border-top: 1px solid var(--border); padding: 28px 0 48px; color: var(--muted); font-size: 13.5px; }
+  .foot-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px 24px; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--fg); }
+  .disclaimer { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+  @media (max-width: 860px) {
+    .hero, .mcp-grid { grid-template-columns: 1fr; }
+    .hero { padding-top: 40px; gap: 36px; }
+    .grid, .steps, .proof { grid-template-columns: 1fr 1fr; }
+    .phases { grid-template-columns: 1fr 1fr; }
+    .langgrp { grid-template-columns: 1fr; gap: 6px; }
+  }
+  @media (max-width: 640px) { .pricing-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .grid, .steps, .proof, .phases { grid-template-columns: 1fr; } .cta-box { padding: 28px 18px; }
+    .hero { padding-bottom: 32px; } .oneliner .os { display: none; } }
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WBB8Q5P4" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="brand" href="./"><span class="logo" aria-hidden="true">ax</span> Axon</a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#mcp-server">MCP Server</a>
+      <a href="#pricing">Pricing</a>
+      <a href="install.html">Install</a>
+      <a class="btn primary" href="install.html" data-cta="header">Try Axon free</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <div class="eyebrow"><span id="ver">latest release</span> <b>●</b> macOS · Linux · Windows</div>
+      <h1>Give your coding agent a map of the codebase.</h1>
+      <p class="lead">Rust, Python, TypeScript, Java, Go, C#, COBOL and more, indexed into one local graph.
+        Search by concept, trace flows and see what a change will break before your agent makes it.
+        Axon only reads your code.</p>
+      <div class="ctas">
+        <a class="btn primary" href="install.html" data-cta="hero">Install Axon and try it free →</a>
+      </div>
+      <div class="oneliner" role="group" aria-label="Quick install command">
+        <span class="os" id="os-label">macOS / Linux</span>
+        <code id="cmd">curl -fsSL https://axon.guerche.digital/install.sh | sh</code>
+        <button class="copy" type="button" id="copy">Copy</button>
+      </div>
+      <div class="alt">Free to try on repos up to 10,000 lines of code. Larger repos need a monthly subscription (US$10/month); Axon guides you through it the first time you need it. Also on
+        <a href="install.html#homebrew">Homebrew</a>, <a href="install.html#winget">winget</a>,
+        <a href="install.html#scoop">Scoop</a> and <a href="install.html#apt">APT</a>.</div>
+    </div>
+
+    <figure class="term term-wrap">
+      <figcaption class="sr-only">Example terminal session: install Axon, index a repository, register the MCP server, then query and explore.</figcaption>
+      <div class="term-bar"><i></i><i></i><i></i></div>
+<pre><span class="p">$ </span>brew install guerchele/tap/axon
+<span class="p">$ </span>axon --version
+axon <span class="acc" id="term-ver">5.4.1</span>
+
+<span class="p">$ </span>axon index ~/src/app
+<span class="dim">==&gt; scan: 3866 files discovered, 3866 to index</span>
+<span class="ok">✔︎</span> filesystem  3866/3866 files  0.8s
+<span class="ok">✔︎</span> tree_sitter 3866/3866 files  39.4s
+<span class="ok">✔︎</span> resolver    3866/3866 files  62.1s
+<span class="ok">✔︎</span> domain      3866/3866 files  11.4s
+<span class="ok">✔︎</span> git_history 3866/3866 files  8.9s   <span class="dim">(~2m full; 0.6s incremental)</span>
+
+<span class="p">$ </span>axon setup claude --hooks       <span class="dim"># wires `axon serve` + auto-reindex</span>
+<span class="p">$ </span>axon serve                      <span class="dim"># MCP server (23 tools, stdio or HTTP)</span>
+<span class="p">$ </span>axon explore                    <span class="dim"># opens the Explorer in your browser</span></pre>
+    </figure>
+  </header>
+</div>
+
+<section id="languages">
+  <div class="wrap">
+    <h2>One graph for your whole stack, from Rust to COBOL</h2>
+    <p class="sub">Axon recognises files by extension and parses them into symbols (modules, types, functions, methods, variables) and the calls, imports and references between them. Mainframe code is a first-class citizen, not an afterthought.</p>
+    <div class="langgrp"><h3>Systems &amp; backend</h3>
+      <ul class="chips"><li>Rust</li><li>Go</li><li>Java</li><li>Kotlin</li><li>C#</li><li>Visual Basic .NET</li><li>C</li><li>C++</li><li>Swift</li><li>Dart</li></ul></div>
+    <div class="langgrp"><h3>Web &amp; scripting</h3>
+      <ul class="chips"><li>TypeScript</li><li>JavaScript</li><li>Python</li><li>PHP</li><li>Ruby</li><li>Perl</li></ul></div>
+    <div class="langgrp"><h3>Mainframe</h3>
+      <ul class="chips"><li class="hl">COBOL <small>CICS · DB2 · IMS</small></li><li class="hl">JCL</li><li class="hl">CICS BMS maps</li><li class="hl">CICS CSD</li></ul></div>
+    <div class="langgrp"><h3>Data</h3>
+      <ul class="chips"><li>SQL <small>DB2 · T-SQL · Oracle PL/SQL · PostgreSQL · MySQL</small></li></ul></div>
+    <div class="langgrp"><h3>Config &amp; UI</h3>
+      <ul class="chips"><li>TOML · YAML · JSON · XML · Dockerfile · .env</li><li>HTML · CSS/SCSS · Vue · Svelte · Razor · JSP · and more</li></ul></div>
+    <p class="sub" style="margin:14px 0 0">It also recognises HTTP endpoints (Express, ASP.NET, Spring, FastAPI, Flask, gin, net/http), CLI commands, database reads and writes, and stored procedures, so <code>axon impact</code> can say which endpoint or command a deep change reaches.</p>
+  </div>
+</section>
+
+<section id="mcp-server">
+  <div class="wrap">
+    <h2>Built for AI agents: <code>axon serve</code></h2>
+    <p class="sub"><code>axon serve</code> exposes your local code graph over the Model Context Protocol (MCP) so Claude, Cursor, VS Code, Codex and Copilot CLI query the map instead of reading dozens of files.</p>
+    <div class="mcp-grid">
+      <figure class="term term-wrap">
+        <figcaption class="sr-only">Registering axon serve with one command or running it over stdio or streamable HTTP.</figcaption>
+        <div class="term-bar"><i></i><i></i><i></i></div>
+<pre><span class="dim"># One-command client setup (+ PostToolUse auto-reindex hook)</span>
+<span class="p">$ </span>axon setup claude --hooks
+<span class="p">$ </span>axon setup cursor
+<span class="p">$ </span>axon setup vscode
+<span class="p">$ </span>axon setup --deeplink
+
+<span class="dim"># Default stdio transport (launched by your MCP client)</span>
+<span class="p">$ </span>axon serve
+
+<span class="dim"># Or loopback streamable HTTP with bearer auth</span>
+<span class="p">$ </span>export AXON_MCP_BEARER_TOKEN=<span class="acc">"replace-me"</span>
+<span class="p">$ </span>axon serve --http 127.0.0.1:8080</pre>
+      </figure>
+      <div class="mcp-cards">
+        <div class="mcp-card">
+          <h3>23 tools, 6 prompts, 6 resources</h3>
+          <p>Search, callers/callees, trace, impact, hierarchy, tests, diff safeguards (<code>code-safeguard</code>), architecture and <code>code-context</code> — plus slash-command workflows and live resource subscriptions.</p>
+        </div>
+        <div class="mcp-card">
+          <h3>Context-window safe by design</h3>
+          <p>Compact node tables, a 256 KiB response cap (<code>--max-response-bytes</code>) and cursor pagination prevent a single query from flooding your agent's context.</p>
+        </div>
+        <div class="mcp-card">
+          <h3>Always fresh, strictly scoped</h3>
+          <p>Every answer carries a <code>freshness</code> block flagging stale files, MCP <code>roots</code> confine which folders an agent may touch, and <code>PostToolUse</code> hooks re-index edited files automatically.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="comparison">
+  <div class="wrap">
+    <h2>With <code>axon serve</code> vs. without it</h2>
+    <p class="sub">What changes when your coding agent queries an indexed graph through <code>axon serve</code> instead of grepping and reading raw files.</p>
+    <div class="cmp-wrap">
+      <table class="cmp">
+        <thead>
+          <tr><th>Dimension</th><th>Without Axon (raw grep &amp; file reads)</th><th>With <code>axon serve</code> (MCP graph)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Tokens &amp; context window</td>
+            <td>Agents run repeated grep searches and pull whole 300–1,000 line files into context, burning <strong>50k–200k+ tokens</strong> on noisy matches and boilerplate.</td>
+            <td class="with">Compact node tables and <code>code-context</code> return only the relevant subgraph and slices — typically <strong>1–20 KB (~250–5,000 tokens)</strong>, bounded by a 256 KiB cap.</td>
+          </tr>
+          <tr>
+            <td>Speed &amp; tool turns</td>
+            <td>Tracing a call chain or blast radius across modules takes <strong>10–30 sequential turns</strong> of grep and file reads (tens of seconds of round-trips).</td>
+            <td class="with"><strong>1 tool call</strong> (<code>code-callers</code>, <code>code-trace</code>, <code>code-impact</code>) answers in <strong>~0.1–0.8 s</strong>; <code>code-safeguard</code> checks a diff on 250k LOC in <strong>~10–15 ms</strong>.</td>
+          </tr>
+          <tr>
+            <td>Accuracy &amp; blind spots</td>
+            <td>Text grep misses aliases, cross-file calls and polyglot links (e.g. COBOL → JCL → DB2, or HTTP endpoints → deep handlers) and confuses same-named symbols.</td>
+            <td class="with">Language-scoped resolution, confidence-tiered edges, test reachability (<code>code-tests</code>) and architecture policy checks catch real impact before edits.</td>
+          </tr>
+          <tr>
+            <td>Tool schema overhead</td>
+            <td>Ad-hoc shell scripts and custom prompts still leave the agent guessing how to navigate unfamiliar repos.</td>
+            <td class="with">All 23 MCP tool schemas fit in <strong>~4,550 tokens</strong> (compacted 64%), leaving maximum room for reasoning and code generation.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="indexing">
+  <div class="wrap">
+    <h2>Eight kinds of indexing, one local database</h2>
+    <p class="sub">Each run builds the graph in eight phases. You see them live in your terminal, and a re-index only reprocesses what changed.</p>
+    <ol class="phases">
+      <li><h3>Files</h3><p>Scans the folder and counts lines.</p></li>
+      <li><h3>Symbols</h3><p>Tree-sitter parses every file into modules, types, functions, methods and variables.</p></li>
+      <li><h3>Names &amp; text</h3><p>Lexical index behind grep and search.</p></li>
+      <li><h3>Relationships</h3><p>Links calls, imports and types across files.</p></li>
+      <li><h3>Domain</h3><p>Endpoints, SQL tables, CLI commands and mainframe programs.</p></li>
+      <li><h3>Language servers <span class="opt">optional</span></h3><p>Compiler-grade evidence that confirms and adds edges.</p></li>
+      <li><h3>Semantic vectors <span class="opt">optional</span></h3><p>Search by meaning: “payment retry policy”.</p></li>
+      <li><h3>Git history</h3><p>Commits per symbol, for history and hotspots.</p></li>
+    </ol>
+    <div class="mid-cta"><a class="btn primary" href="install.html" data-cta="indexing">Index my codebase →</a></div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Stop your agent from guessing</h2>
+    <p class="sub">Index once, then get answers from one local graph in the CLI, the Explorer or any MCP client.</p>
+    <div class="grid">
+      <div class="feat"><div class="ico">⌕</div><h3>Find code by what it does</h3>
+        <p>Search for concepts, not just strings: <code>axon search "payment retry policy"</code>. Grep, symbols, definitions and references are there too.</p></div>
+      <div class="feat"><div class="ico">⇄</div><h3>Know who calls what</h3>
+        <p>See callers, callees and how execution gets from A to B with <code>callers</code>, <code>callees</code> and <code>trace</code>.</p></div>
+      <div class="feat"><div class="ico">◎</div><h3>See the blast radius before the edit</h3>
+        <p>Check what a change will affect, then hand your agent task-focused context: <code>axon context X --task "…"</code>.</p></div>
+      <div class="feat"><div class="ico">▦</div><h3>Understand and protect your architecture</h3>
+        <p>Spot communities, layers and dependency cycles across one repo or many, and flag forbidden dependencies with optional policy rules.</p></div>
+      <div class="feat"><div class="ico">⟲</div><h3>Keep using the agent you already have</h3>
+        <p>Connect Claude Desktop, Cursor, VS Code or Copilot CLI over stdio or local HTTP. Or browse the graph yourself with <code>axon explore</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">Axon is a single binary with no runtime. Analysis is local and read-only: the index lives in Axon's own data folder, not in your repository.</p>
+    <div class="steps">
+      <div class="step"><h3>Install</h3><p>Use one command on macOS, Linux or Windows, or your usual package manager.</p></div>
+      <div class="step"><h3>Index</h3><p><code>axon index ~/src/app</code> builds an incremental graph of a folder or a <code>.code-workspace</code>.</p></div>
+      <div class="step"><h3>Ask</h3><p>Query from the CLI, open the Explorer, or connect your agent over MCP.</p></div>
+    </div>
+    <div class="mid-cta"><a class="btn primary" href="install.html" data-cta="mid">Map my codebase →</a></div>
+  </div>
+</section>
+
+<section id="trust">
+  <div class="wrap">
+    <h2>Built to be verified, not just trusted</h2>
+    <p class="sub">Every claim here is something you can check yourself while you try it.</p>
+    <ul class="proof">
+      <li><b>Read-only</b>Axon never writes to your repositories.</li>
+      <li><b>Local analysis</b>The index lives in Axon's own data folder, not in your repo.</li>
+      <li><b>Checksummed downloads</b>SHA-256 checksums for every file; the install scripts verify them.</li>
+      <li><b>Signed APT repository</b>Upgrades arrive with <code>apt upgrade</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <h2>Simple, transparent pricing</h2>
+    <p class="sub">Start free on smaller repositories with no account or card required. Subscribe only when you index projects larger than 10,000 lines of code.</p>
+    <div class="pricing-grid">
+      <div class="plan">
+        <h3>Free</h3>
+        <p class="plan-price">US$0 <span>up to 10,000 lines of code</span></p>
+        <ul>
+          <li>Full CLI, local Explorer, and all 23 MCP tools</li>
+          <li>No account, license key, or credit card needed</li>
+          <li>100% local execution with zero network calls</li>
+        </ul>
+        <div><a class="btn" href="install.html" data-cta="pricing-free">Install Axon free</a></div>
+      </div>
+      <div class="plan featured">
+        <h3>Axon Subscription</h3>
+        <p class="plan-price">US$10.00 <span>/ month</span></p>
+        <ul>
+          <li>Unlimited lines of code across any repository</li>
+          <li>Up to 3 devices (macOS, Linux, Windows, or CI)</li>
+          <li>Offline 7-day tokens; cancel any time via Stripe</li>
+          <li>7-day refund guarantee on new subscriptions</li>
+        </ul>
+        <div><a class="btn primary" href="https://stripe.guerche.digital/p/axon">Subscribe at Billing Hub →</a></div>
+      </div>
+    </div>
+    <p class="plan-note">Payments are processed securely by Stripe via <a href="https://stripe.guerche.digital/p/axon">stripe.guerche.digital</a>. Manage devices or cancel any time in the <a href="https://stripe.guerche.digital/account">Billing Portal</a>, or review our <a href="refunds.html">Cancellation &amp; Refund Policy</a>.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions before you install</h2>
+    <div class="faq">
+      <details><summary>Can I try Axon for free?</summary>
+        <p>Yes. Axon is free on repos up to 10,000 lines of code, with no licence or account. Above that you need a monthly subscription: US$10.00 per month, one plan, up to 3 devices, processed via Stripe at <a href="https://stripe.guerche.digital/p/axon">stripe.guerche.digital/p/axon</a>. You can cancel any time in the <a href="https://stripe.guerche.digital/account">Billing Portal</a>, and new subscriptions include a 7-day refund window (<a href="refunds.html">Pricing &amp; Refund Policy</a>).</p></details>
+      <details><summary>Will it change my code or repositories?</summary>
+        <p>No. Axon only reads your code. Analysis is local and read-only, and the index is kept in Axon's own data folder.</p></details>
+      <details><summary>Which AI tools does it work with?</summary>
+        <p>Any MCP client, including Claude Desktop, Cursor, VS Code and Copilot CLI, over stdio or local HTTP.</p></details>
+      <details><summary>Which languages and platforms are supported?</summary>
+        <p>macOS, Linux and Windows. Languages are listed above, from Rust, Python and TypeScript to COBOL, JCL, BMS and SQL. Semantic search is not available on Intel Macs.</p></details>
+      <details><summary>How much setup does it need?</summary>
+        <p>One command. Axon is a single binary with no runtime. A full 8-phase index of ~4,000 files (~1M lines of code) takes roughly 1.5–2.5 minutes on an Apple Silicon laptop, and incremental re-indexes when files change take under a second. Connect your AI agent in one step with <code>axon setup claude --hooks</code> (or <code>cursor</code>, <code>vscode</code>, <code>codex</code>).</p></details>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="cta-box">
+      <h2>Give your agent the map today</h2>
+      <p class="sub">Install with one command or your package manager, index a folder, and ask your first question in minutes.</p>
+      <ul class="platforms" style="justify-content:center">
+        <li>Homebrew</li><li>winget</li><li>Scoop</li><li>APT</li><li>RPM</li><li>Shell script</li><li>PowerShell</li>
+      </ul>
+      <div class="ctas">
+        <a class="btn primary" href="install.html" data-cta="final">Install Axon now →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <div class="foot-row">
+      <span>© <span id="yr"></span> Luciano Evaristo Guerche (Guerche Digital) · Brazil · Support: <a href="mailto:guerchele@gmail.com">guerchele@gmail.com</a></span>
+      <div class="foot-links">
+        <a href="install.html">Install</a>
+        <a href="manuals/user.html">User Manual</a>
+        <a href="refunds.html">Pricing &amp; Refunds</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://stripe.guerche.digital/account">Billing Portal</a>
+        <a href="mailto:guerchele@gmail.com">Contact</a>
+      </div>
+    </div>
+    <p class="disclaimer">Axon is an independent software product created and published by Luciano Evaristo Guerche. It is not affiliated with, endorsed by, or sponsored by Axon Enterprise, Inc., Anthropic (Claude), Anysphere (Cursor), or Microsoft (VS Code / GitHub Copilot). Third-party product names are referenced solely to describe Model Context Protocol (MCP) interoperability.</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const SITE = new URL('.', location.href).href.replace(/\/$/, '');
+  const $ = (id) => document.getElementById(id);
+  $('yr').textContent = new Date().getFullYear();
+
+  // Key events for Google Tag Manager (loaded in <head>); conversions are configured in GTM
+  const track = (event, data) => (window.dataLayer = window.dataLayer || []).push({ event, ...data });
+  document.querySelectorAll('a[data-cta]').forEach((a) => {
+    // Keep UTM parameters so the install page still knows which campaign sent the visitor
+    if (location.search) a.href += location.search;
+    a.addEventListener('click', () => track('install_cta_click', { cta_location: a.dataset.cta }));
+  });
+
+  // Show the right one-liner for the visitor's OS
+  const ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.userAgent;
+  if (/win/i.test(ua)) {
+    $('os-label').textContent = 'Windows';
+    $('cmd').textContent = `irm ${SITE}/install.ps1 | iex`;
+  } else {
+    $('os-label').textContent = /mac|iphone|ipad/i.test(ua) ? 'macOS' : 'Linux';
+    $('cmd').textContent = `curl -fsSL ${SITE}/install.sh | sh`;
+  }
+
+  $('copy').onclick = async () => {
+    const b = $('copy');
+    try { await navigator.clipboard.writeText($('cmd').textContent); } catch {}
+    track('copy_install_command', { os: $('os-label').textContent });
+    b.textContent = 'Copied'; b.classList.add('done');
+    setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1500);
+  };
+
+  // Latest version, written by the release workflow (same origin, no API rate limit)
+  fetch('latest.json', { cache: 'no-store' })
+    .then((r) => r.ok ? r.json() : Promise.reject())
+    .then((l) => { $('ver').textContent = l.tag; $('term-ver').textContent = l.version; })
+    .catch(() => {});
+})();
+</script>
+</body>
+</html>
